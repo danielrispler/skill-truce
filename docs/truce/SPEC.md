@@ -195,7 +195,7 @@ allowed with kept Bridge text ── /truce edit → approved ──► bridged
 ### `/truce` command surface
 
 - It is user-invoked only (`disable-model-invocation: true`) and has the verbs in the table above. The skill calls the core's state commands and shows their output; it never writes Bridge text itself.
-- Slice 1 (tickets 02–05 in the [tickets folder](./tickets/), which settle the open checks under Further Notes) tests whether a bare `/truce` works for a plugin skill. If plugin namespacing is required, the surface splits into thin skills that read cleanly: `/truce:edit`, `/truce:allow`, and one main review skill.
+- Slice 1 (issues #10–#13, [label `truce`](https://github.com/danielrispler/dsh/issues?q=label%3Atruce), which settle the open checks under Further Notes) tests whether a bare `/truce` works for a plugin skill. If plugin namespacing is required, the surface splits into thin skills that read cleanly: `/truce:edit`, `/truce:allow`, and one main review skill.
 - **Drafting:**
   1. Lead proposal, Bridge drafting, shortening and editing are all isolated `claude -p` calls made by the core, with the same isolation and the same 120-second timeout as the Detector. They see only the two `SKILL.md` files plus the confirmed Lead when drafting, or the current Bridge and the user's instruction when editing; never the session.
   2. The Lead proposal returns one line of JSON, `{"lead":"<name>","reason":"<one line>"}`, decoded and checked like the Detector's answer (the Lead must be one of the two names). It is a new prompt, written and checked in slice 1.
