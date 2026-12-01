@@ -1,6 +1,12 @@
 # skill-truce
 
-**Never edits your skills, and gets within 2 points of a hand-merged skill file (85.8% vs 87.5%).**
+**With a Bridge, agents follow 85.8% of two clashing skills' rules, up from 77.7%. A hand-merged skill file gets 87.5%, and truce never edits either skill.**
+
+<table><tr>
+<td align="center"><h3>+8.1 pts</h3>rule compliance<br><sub>16 clashing pairs, 48 runs per arm</sub></td>
+<td align="center"><h3>4 → 0</h3>runs where one skill took over<br><sub>3 real pairs, 15 runs per arm</sub></td>
+<td align="center"><h3>~360 tokens</h3>per Bridge<br><sub>no extra cost on the 16 pairs ($5.68 vs $5.74)</sub></td>
+</tr></table>
 
 When two Claude Code skills with contradicting rules are active in the same session, one of them can silently win. truce is a Claude Code plugin that notices the first time two skills are active together and checks in the background whether they clash. If they do, it tells you in one line. Run `/truce <a> <b>` once to approve a short Bridge (which skill leads, how each contradiction resolves, one worked example). From then on truce injects the Bridge whenever that pair is active, in any repo. Neither skill's files are touched, so you keep getting upstream updates. If a skill changes, its Bridge goes stale and truce asks you to approve it again.
 
@@ -15,25 +21,26 @@ When two Claude Code skills with contradicting rules are active in the same sess
 
 Works on macOS, Linux and Windows. It needs Python 3.9 or newer and the `claude` CLI on your `PATH`, plus Git for Windows on Windows. There are no other dependencies.
 
-## Benchmark
+## Benchmark: +8 points rule compliance, no skill edited
 
-246 runs, measuring how often the agent followed each skill's checkable rules. Full tables, method and per-pair notes are in [bench/truce/results.md](bench/truce/results.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="bench/truce/chart-dark.svg">
+  <img alt="Rule compliance with two clashing skills active, 16 SKILLCLASH pairs, 48 runs per arm. Both skills, no Bridge: 77.7%. With a truce Bridge: 85.8%. Hand-merged skill file: 87.5%." src="bench/truce/chart-light.svg">
+</picture>
 
-| Set | Runs per arm | Both skills, no Bridge | With Bridge | Hand-merged skill |
-|---|---|---|---|---|
-| 16 synthetic clashing pairs (SKILLCLASH) | 48 | 77.7% | 85.8% | 87.5% |
-| 3 real pairs, compliance | 15 | 78.8% | 82.4% | – |
-| 3 real pairs, runs where one skill took over | 15 | 4 of 15 (26.7%) | 0 of 15 | – |
-| 2 real pairs, compliance | 10 | 78.5% | 75.4% (no gain) | – |
+246 runs on Claude Code, $45.96 in total. We count how many of each skill's checkable rules the agent followed.
 
-What to keep in mind:
+| Set | Runs per arm | No Bridge | With Bridge | Hand-merged |
+|---|---:|---:|---:|---:|
+| 16 synthetic clashing pairs (SKILLCLASH) | 48 | 77.7% | **85.8%** | 87.5% |
+| 3 real pairs | 15 | 78.8% | **82.4%** | – |
+| 2 real pairs | 10 | 78.5% | 75.4% (no gain) | – |
 
-- **The real-pair groups are small.** n=15 and n=10 runs. Read "26.7% → 0" as a signal, not a rate.
-- **One of the 3 real pairs is a control.** It was labelled as not clashing, by us and by both labelling models, but it sits in the group where takeovers dropped to 0.
-- **The 2 other real pairs show no gain.** One tied exactly. The other's 2-point gap comes from how the run without a Bridge was scored; see the note in results.md.
-- **A hand-merged skill file still scores a little higher than a Bridge.** truce's case is that you never fork or merge anyone's skill.
-- **Bridges can cost more.** On the 3 real pairs, runs with the Bridge cost $10.41 against $6.55. Almost all of that is one pair, where the agent followed both skills' workflows instead of letting one take over. The Bridge text itself adds about 360 tokens.
-- **The Detector** (the background clash check) scored precision 0.84 and recall 1.00 on 56 held-out labelled pairs. It caught all 21 labelled clashes, and about 1 in 6 of its flags is a false alarm that you dismiss with `/truce allow`. On `haiku` precision fell to 0.60, so truce uses your default model.
+On the 3 real pairs, one skill took over in 4 of 15 runs without a Bridge and in 0 of 15 with one.
+
+**Honest part:** the real-pair groups are small (15 and 10 runs), so read them as signals. One of the 3 real pairs is a control we labelled as not clashing. The 2 other real pairs show no gain: one tied, and the other's gap comes from how the no-Bridge run was scored. A hand-merged file still scores 1.7 points higher. On the 3 real pairs the Bridge runs cost more ($10.41 vs $6.55), almost all from one pair where the agent followed both workflows. Every row is in [bench/truce/results.md](bench/truce/results.md), including the ones where truce doesn't help. The chart is generated from that file by `python3 bench/truce/chart.py`.
+
+The Detector, which runs the background clash check, caught all 21 labelled clashes in 56 held-out pairs (precision 0.84, recall 1.00). On `haiku` precision fell to 0.60, so truce uses your default model.
 
 ## Cost and privacy
 

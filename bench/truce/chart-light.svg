@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="218" viewBox="0 0 640 218" role="img" aria-label="Rule compliance with two clashing skills active. Both skills, no Bridge: 77.7%; With a truce Bridge: 85.8%; Hand-merged skill file: 87.5%">
+<title>Rule compliance with two clashing skills active. Both skills, no Bridge: 77.7%; With a truce Bridge: 85.8%; Hand-merged skill file: 87.5%</title>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+<text x="0" y="22" font-size="16" font-weight="600" fill="#1f2328">Rule compliance with two clashing skills active</text>
+<text x="0" y="42" font-size="12" fill="#59636e">16 SKILLCLASH pairs, 48 runs per arm. Axis starts at 70%.</text>
+<text x="0" y="76" font-size="13" font-weight="400" fill="#1f2328">Both skills, no Bridge</text>
+<rect x="190" y="62" width="370" height="20" rx="4" fill="#eaeef2"/>
+<rect x="190" y="62" width="95.0" height="20" rx="4" fill="#8c959f"/>
+<text x="570" y="77" font-size="14" font-weight="400" fill="#1f2328">77.7%</text>
+<text x="0" y="120" font-size="13" font-weight="600" fill="#1f2328">With a truce Bridge</text>
+<rect x="190" y="106" width="370" height="20" rx="4" fill="#eaeef2"/>
+<rect x="190" y="106" width="194.9" height="20" rx="4" fill="#1a7f37"/>
+<text x="570" y="121" font-size="14" font-weight="600" fill="#1f2328">85.8%</text>
+<text x="0" y="164" font-size="13" font-weight="400" fill="#1f2328">Hand-merged skill file</text>
+<rect x="190" y="150" width="370" height="20" rx="4" fill="#eaeef2"/>
+<rect x="190" y="150" width="215.8" height="20" rx="4" fill="#8c959f"/>
+<text x="570" y="165" font-size="14" font-weight="400" fill="#1f2328">87.5%</text>
+</g>
+</svg>
