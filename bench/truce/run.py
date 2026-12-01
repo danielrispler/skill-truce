@@ -17,10 +17,10 @@ Code overrides CLAUDE_PLUGIN_DATA for --plugin-dir plugins. An arm is skipped fo
 that lacks a file the arm's skills or copy name.
 
 Each (case, arm, repeat) runs once, in its own temp folder, and is saved as one
-checkpoint, DIR/<suite>/<case>/<arm>/<repeat>.json; a re-run skips saved ones. Before
-each run the total_cost_usd of every checkpoint under DIR is summed; at the ceiling the
-run stops (exit 3), so a run can overshoot it by at most one call. Use a separate DIR
-per --model. Python 3.9, standard library only.
+checkpoint, DIR/<suite>/<case>/<arm>/<repeat>.json; a re-run skips saved ones. The
+total_cost_usd of every checkpoint under DIR is summed at the start and kept up to date as
+runs finish; at the ceiling the run stops (exit 3), so a run can overshoot it by at most
+one call. Use a separate DIR per --model. Python 3.9, standard library only.
 """
 import argparse
 import json
@@ -32,6 +32,10 @@ import signal
 import subprocess
 import sys
 import tempfile
+
+from detector_eval import load_core
+
+core = load_core()
 
 
 class UsageLimit(Exception):
@@ -71,13 +75,12 @@ def skill_name(path):
 
 
 def session_folder(run_dir):
-    """The folder `claude -p` creates for a cwd under <config>/projects, even with
-    --no-session-persistence: the real path with every non-alphanumeric turned into '-'."""
-    config = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
-    name = re.sub(r"[^A-Za-z0-9]", "-", os.path.realpath(run_dir))
-    if len(name) > 200:  # Claude Code shortens long names; we could not remove exactly ours.
+    """The folder `claude -p` creates for a cwd under <config>/projects (truce's own rule, core
+    session_folder). Raises when Claude Code would shorten the name, since we could not remove exactly ours."""
+    session = core.session_folder(run_dir)
+    if session is None:
         raise SystemExit("run folder path too long for session cleanup: " + run_dir)
-    return os.path.join(config, "projects", name)
+    return session
 
 
 def run_one(case, arm, repeat, model):
@@ -217,11 +220,12 @@ def main(argv=None):
     suite = load_suite(args.suite)
     runs = list(plan(suite, args.smoke))
     stopped = failed = False
+    total = spent(args.out)
     for case, arm, repeat in runs:
         path = checkpoint_path(args.out, suite, case, arm, repeat)
         if os.path.exists(path):
             continue
-        if spent(args.out) >= args.ceiling:
+        if total >= args.ceiling:
             stopped = True
             break
         try:
@@ -234,6 +238,7 @@ def main(argv=None):
             failed = True  # no checkpoint, so the next run retries it
         else:
             save(path, checkpoint)
+            total += checkpoint["total_cost_usd"]
     report(args.out, suite, runs, args.ceiling, stopped)
     return 3 if stopped else 1 if failed else 0
 

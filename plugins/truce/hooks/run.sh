@@ -32,5 +32,5 @@ esac
 if [ -n "${input+set}" ]; then
   printf '%s' "$input" | $python "$core" "$@"
 else
-  $python "$core" "$@"
+  exec $python "$core" "$@"
 fi

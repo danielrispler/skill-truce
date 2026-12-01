@@ -21,7 +21,6 @@ Pairs are reported apart from the other 3. Detector precision and recall are rea
 detector/results.md. Python 3.9, standard library only.
 """
 import argparse
-import glob
 import json
 import os
 import re
@@ -30,6 +29,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import score  # noqa: E402
+from score import fmt  # noqa: E402
 from real_pairs import checks  # noqa: E402
 
 SUITES = {"skillclash": os.path.join(HERE, "skillclash", "skillclash.json"),
@@ -113,7 +113,7 @@ def summarize(runs, arm, scorer):
             return sum(p for p, _ in scores) / total if total else -1
         for case, _ in runs:
             mine = [cp for c, cp in runs if c["id"] == case["id"]]
-            leads[case["id"]] = max("AB", key=lambda l: compliance(case, mine, l))
+            leads[case["id"]] = max("AB", key=lambda letter: compliance(case, mine, letter))
     rows = []  # (passed, total, class or None, loaded names)
     for case, cp in runs:
         if kind == "alone":
@@ -157,10 +157,7 @@ def suite_report(name, out):
     base = os.path.dirname(path)
     cases = {c["id"]: dict(c, files={k: os.path.join(base, v) for k, v in c["files"].items()}) for c in suite["cases"]}
     scorer = (SkillclashScorer if name == "skillclash" else RealScorer)(path, suite)
-    cps = []
-    for p in sorted(glob.glob(os.path.join(out, name, "*", "*", "*.json"))):
-        with open(p) as f:
-            cps.append(json.load(f))
+    cps = score.load_checkpoints(out, name)
     groups = {"all": lambda c: True} if name == "skillclash" else {
         "spike": lambda c: c["spike"], "other": lambda c: not c["spike"]}
     report = {}
@@ -190,10 +187,6 @@ def detector():
     return {"n": int(re.search(r"n=(\d+) scored", text).group(1)),
             "precision": float(re.search(r"Precision ([\d.]+)", text).group(1)),
             "recall": float(re.search(r"Recall ([\d.]+)", text).group(1))}
-
-
-def fmt(v, digits=1):
-    return "-" if v is None else "%.*f" % (digits, v)
 
 
 def table(title, rows):

@@ -21,6 +21,7 @@ TRUCE_MANAGED_DIR (Claude Code's managed settings directory; for tests).
 """
 import contextlib
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -91,9 +92,6 @@ def kill_group(proc):
         os.killpg(proc.pid, signal.SIGKILL)
 
 
-def has_separator(name):
-    return "/" in name or "\\" in name
-
 # --- Skill resolution -------------------------------------------------------
 
 
@@ -139,7 +137,8 @@ def enabled_plugin_roots(cwd, sub="skills"):
     """[(plugin name, `sub` folder)] for plugins that are enabled, at their installed version only."""
     home = config_dir()
     layers = [os.path.join(home, "settings.json")]
-    for d in reversed(project_dirs(cwd)):
+    dirs = project_dirs(cwd)
+    for d in reversed(dirs):
         layers += [os.path.join(d, ".claude", "settings.json"), os.path.join(d, ".claude", "settings.local.json")]
     enabled = {}  # plugin@marketplace -> bool; later layers (project, local) override earlier ones
     for layer in layers:
@@ -149,13 +148,14 @@ def enabled_plugin_roots(cwd, sub="skills"):
     plugins = _read_json_file(os.path.join(home, "plugins", "installed_plugins.json")).get("plugins")
     if not isinstance(plugins, dict):
         return []
-    here = [os.path.realpath(d) for d in project_dirs(cwd)]
+    here = [os.path.realpath(d) for d in dirs]
     roots = []
     for key in sorted(plugins):
         if not enabled.get(key) or not isinstance(plugins[key], list):
             continue
         entries = [e for e in plugins[key] if isinstance(e, dict) and e.get("installPath")]
-        scoped = [e for e in entries if e.get("projectPath") and os.path.realpath(e["projectPath"]) in here]  # a project entry for this repo wins
+        # a project entry for this repo wins
+        scoped = [e for e in entries if e.get("projectPath") and os.path.realpath(e["projectPath"]) in here]
         unscoped = [e for e in entries if not e.get("projectPath")]
         chosen = (scoped or unscoped or [None])[-1]
         if chosen:
@@ -163,11 +163,13 @@ def enabled_plugin_roots(cwd, sub="skills"):
     return roots
 
 
+@functools.lru_cache(maxsize=None)
 def _roots(cwd, sub):
+    """Cached, so one command reads the settings files once however many names it resolves."""
     roots = [("", os.path.join(managed_dir(), ".claude", sub)),
              ("", os.path.join(config_dir(), sub))]
     roots += [("", os.path.join(d, ".claude", sub)) for d in project_dirs(cwd)]
-    return roots + [(plugin + ":", folder) for plugin, folder in enabled_plugin_roots(cwd, sub)]
+    return tuple(roots + [(plugin + ":", folder) for plugin, folder in enabled_plugin_roots(cwd, sub)])
 
 
 def skill_roots(cwd):
@@ -209,23 +211,32 @@ def frontmatter_skills(path):
     return [n for n in skills if n]
 
 
+def _find(name, roots, relpath):
+    """(canonical name, path) of the first existing `<root>/<relpath % base>` for a bare or `plugin:base` name,
+    or None. The canonical name is base, `plugin:`-prefixed for plugin roots. A name with a path separator,
+    or whose base is empty, `.` or `..`, finds nothing."""
+    if not name or "/" in name or "\\" in name:
+        return None
+    plugin, _, base = name.rpartition(":")
+    if base in ("", ".", ".."):
+        return None
+    for prefix, root in roots:
+        if plugin and prefix != plugin + ":":
+            continue
+        path = os.path.join(root, relpath % base)
+        if os.path.isfile(path):
+            return prefix + base, path
+    return None
+
+
 def resolve_agent_skills(agent_type, cwd):
     """The skills an agent definition preloads, resolved to {canonical name: SKILL.md path}.
 
     Built-in agents have no definition file, so they (and unknown names) resolve to nothing."""
-    if not agent_type or has_separator(agent_type):
+    found = _find(agent_type, agent_roots(cwd), "%s.md")
+    if not found:
         return {}
-    plugin, _, name = agent_type.rpartition(":")
-    if name in ("", ".", ".."):
-        return {}
-    for prefix, root in agent_roots(cwd):
-        if plugin and prefix != plugin + ":":
-            continue
-        path = os.path.join(root, name + ".md")
-        if os.path.isfile(path):
-            found = (resolve_skill(n, cwd) for n in frontmatter_skills(path))
-            return {n: p for n, p in filter(None, found)}
-    return {}
+    return dict(filter(None, (resolve_skill(n, cwd) for n in frontmatter_skills(found[1]))))
 
 
 def resolve_skill(name, cwd):
@@ -233,18 +244,7 @@ def resolve_skill(name, cwd):
 
     `name` is a bare folder name or `plugin:skill`; the canonical name is the folder name, `plugin:`-prefixed
     for plugin skills."""
-    if not name or has_separator(name) or name in (".", ".."):
-        return None
-    plugin, _, folder = name.rpartition(":")
-    if folder in ("", ".", ".."):
-        return None
-    for prefix, root in skill_roots(cwd):
-        if plugin and prefix != plugin + ":":
-            continue
-        path = os.path.join(root, folder, "SKILL.md")
-        if os.path.isfile(path):
-            return prefix + folder, path
-    return None
+    return _find(name, skill_roots(cwd), os.path.join("%s", "SKILL.md"))
 
 
 def resolve_read(file_path, cwd):
@@ -320,6 +320,10 @@ def pair_key(a, b):
 
 class Store:
     """All persistent state, under ${CLAUDE_PLUGIN_DATA}."""
+
+    STATES = ("unseen", "no-clash", "clash", "bridged", "allowed")  # a Pair record's state
+    SESSION_TTL = 7 * 24 * 3600  # sessions not updated for this long are pruned
+    ERROR_LOG_CAP = 1024 * 1024
 
     def __init__(self, data_dir):
         self.dir = data_dir
@@ -416,13 +420,11 @@ class Store:
         folder = self._path("corrupt")
         return [os.path.join(folder, n) for n in sorted(os.listdir(folder))] if os.path.isdir(folder) else []
 
-    STATES = ("unseen", "no-clash", "clash", "bridged", "allowed")
-
     @staticmethod
     def new_record(a, b):
         return {
             "skills": sorted((a, b)),
-            "state": "unseen",  # unseen | no-clash | clash | bridged | allowed (Stale is computed, never stored)
+            "state": "unseen",  # one of STATES (Stale is computed, never stored)
             "verdict": None,  # CLASH | NO_CLASH
             "confidence": None,
             "reason": None,
@@ -473,8 +475,6 @@ class Store:
             "nudged": list(s.get("nudged", [])),  # pair keys already Nudged
         }
 
-    SESSION_TTL = 7 * 24 * 3600
-
     def put_session(self, session_id, agent_id, state):
         """Write this session's state and prune sessions not updated for SESSION_TTL. Call under the lock."""
         path = self._session_path(session_id)
@@ -494,20 +494,18 @@ class Store:
             if clock() - updated > self.SESSION_TTL:
                 os.unlink(other)
 
-    # Error log: one line per failure, capped at 1 MB (the oldest half is dropped, again if still over).
-
-    ERROR_LOG_CAP = 1024 * 1024
+    # Error log: one line per failure, capped at ERROR_LOG_CAP (the oldest half is dropped, again if still over).
 
     def log_error(self, message):
         """Append one line; call while holding the lock."""
         path = self._path("errors.log")
-        try:
-            with open(path, encoding="utf-8") as f:
-                text = f.read()
-        except FileNotFoundError:
-            text = ""
-        text += "%s %s\n" % (now(), " ".join(clean_text(message).split())[:4096])  # one line never nears the cap
-        lines = text.splitlines(True)
+        os.makedirs(self.dir, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("%s %s\n" % (now(), " ".join(clean_text(message).split())[:4096]))  # one line never nears the cap
+        if os.path.getsize(path) <= self.ERROR_LOG_CAP:
+            return
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines(True)
         while len(lines) > 1 and len("".join(lines).encode()) > self.ERROR_LOG_CAP:
             lines = lines[len(lines) // 2:]
         self._write(path, "".join(lines))
@@ -559,10 +557,10 @@ class Store:
             names = os.listdir(self._path("inflight"))
         except FileNotFoundError:
             return 0
-        now, live = time.time(), 0
+        t, live = time.time(), 0
         for name in names:
             try:
-                live += now - os.path.getmtime(self._path("inflight", name)) < ttl
+                live += t - os.path.getmtime(self._path("inflight", name)) < ttl
             except FileNotFoundError:
                 pass
         return live
@@ -618,13 +616,15 @@ def run_claude(prompt):
     env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
     env["TRUCE_INTERNAL"] = "1"
     timeout = call_timeout()
-    cwd = os.path.realpath(tempfile.mkdtemp(prefix="truce-call-"))  # the same name session_folder sees (Windows 8.3 names)
+    # realpath: the same name session_folder sees (Windows 8.3 names)
+    cwd = os.path.realpath(tempfile.mkdtemp(prefix="truce-call-"))
     try:
         try:
             if not program:
                 raise OSError("not on PATH")
-            proc = subprocess.Popen([program] + argv[1:] + CLAUDE_FLAGS, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                    stderr=subprocess.PIPE, cwd=cwd, env=env, **group_kwargs())
+            proc = subprocess.Popen([program] + argv[1:] + CLAUDE_FLAGS, stdin=subprocess.PIPE,
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd, env=env,
+                                    **group_kwargs())
         except OSError as e:
             raise ModelCallFailed("claude command not found or not runnable: %s (%s)" % (command, e))
         try:
@@ -815,15 +815,20 @@ Apply the change and output the full new bridge. Rules:
 {SKILLS}
 """
 
+
 def bridge_tokens(text):
     """The spec's token count: characters / 4, rounded up."""
     return -(-len(text) // 4)
 
 
+def skills_block(names, texts):
+    """The named skills' texts, each under a `===== SKILL: <name> =====` header."""
+    return "\n\n".join("===== SKILL: %s =====\n%s" % (n, texts[n]) for n in names)
+
+
 def bridge_prompt(lead, other, texts):
-    skills = "\n\n".join("===== SKILL: %s =====\n%s" % (n, texts[n]) for n in (lead, other))
     return fill(BRIDGE_PROMPT, {"LEAD": "%s > %s" % (lead, other), "NAMES": "%s + %s" % (lead, other),
-                                "CAP": BRIDGE_CAP, "SKILLS": skills})
+                                "CAP": BRIDGE_CAP, "SKILLS": skills_block((lead, other), texts)})
 
 
 def shorten_prompt(text):
@@ -833,9 +838,9 @@ def shorten_prompt(text):
 
 
 def edit_prompt(a, b, lead, bridge, instruction, texts):
-    skills = "\n\n".join("===== SKILL: %s =====\n%s" % (n, texts[n]) for n in (a, b))
-    return fill(EDIT_PROMPT, {"LEAD": lead, "INSTRUCTION": instruction, "CAP": BRIDGE_CAP, "NAMES_OR": "%s or %s" % (a, b),
-                              "NAMES": "%s + %s" % (a, b), "BRIDGE": bridge.strip(), "SKILLS": skills})
+    return fill(EDIT_PROMPT, {"LEAD": lead, "INSTRUCTION": instruction, "CAP": BRIDGE_CAP,
+                              "NAMES_OR": "%s or %s" % (a, b), "NAMES": "%s + %s" % (a, b),
+                              "BRIDGE": bridge.strip(), "SKILLS": skills_block((a, b), texts)})
 
 
 def parse_edit(text, a, b):
@@ -847,6 +852,14 @@ def parse_edit(text, a, b):
     if not rest.strip():
         raise ModelCallFailed("the edit answer has no Bridge text")
     return m.group(1), rest.strip()
+
+
+def ask_text(prompt):
+    """The model's answer to prompt, cleaned and stripped. Raises ModelCallFailed when it is empty."""
+    text = clean_text(run_claude(prompt)).strip()
+    if not text:
+        raise ModelCallFailed("the model returned no Bridge text")
+    return text
 
 
 def lead_prompt(a, b, texts):
@@ -895,47 +908,47 @@ def _handle_active_pairs(st, session_id, agent_id, skills, compacted=False):
     active = sorted(n for n, h in hashes.items() if h)
     bridges, nudges = [], []
     can_nudge = not os.environ.get("CI") and not agent_id and not compacted
+
+    def nudge(key, message):
+        """Each Nudge is shown at most once per session."""
+        if can_nudge and key not in session["nudged"]:
+            nudges.append(message)
+            session["nudged"].append(key)
+
     for i, a in enumerate(active):
         for b in active[i + 1:]:
             key = pair_key(a, b)
+            current = {a: hashes[a], b: hashes[b]}
             rec = st.get_record(a, b)
             if rec is None:
                 rec = Store.new_record(a, b)
                 st.put_record(rec)
-            if rec["state"] in ("no-clash", "clash") and rec.get("verdict_hashes") != {a: hashes[a], b: hashes[b]}:
+            if rec["state"] in ("no-clash", "clash") and rec.get("verdict_hashes") != current:
                 # The Verdict was made for other skill text: forget it before the Detector starts.
                 rec.update(state="unseen", verdict=None, confidence=None, reason=None, verdict_hashes=None)
                 st.put_record(rec)
-            if rec["state"] == "unseen":
+            state = rec["state"]
+            if state == "unseen":
                 start_detector(st, a, session["skills"][a], b, session["skills"][b])
-                continue
-            if rec["state"] == "clash":
-                if can_nudge and key not in session["nudged"]:
-                    reason = (rec.get("reason") or "").strip().rstrip(".")
-                    nudges.append("truce: %s and %s clash%s.\nRun /truce %s %s to settle it, or /truce allow %s %s "
-                                  "to ignore it." % (a, b, ": " + reason if reason else "", a, b, a, b))
-                    session["nudged"].append(key)
-                continue
-            if rec["state"] != "bridged":
-                continue
-            if rec.get("bridge_hashes") != {a: hashes[a], b: hashes[b]}:
-                stale_key = "stale:" + key  # Stale: not injected; Nudged once per session, even after an injection
-                if can_nudge and stale_key not in session["nudged"]:
-                    nudges.append("truce: the Bridge for %s and %s is Stale, a skill changed since it was approved. "
-                                  "Run /truce %s %s to re-approve it." % (a, b, a, b))
-                    session["nudged"].append(stale_key)
-                continue
-            text = st.get_bridge(a, b)
-            if text and text.strip():
-                over_key = "over:" + key  # a hand edit over the cap is still injected; Nudged once per session
-                if bridge_tokens(text) > BRIDGE_CAP and can_nudge and over_key not in session["nudged"]:
-                    nudges.append("truce: the Bridge for %s and %s is over the %d-token cap (%d tokens) but is still "
-                                  "injected. Run /truce to see it." % (a, b, BRIDGE_CAP, bridge_tokens(text)))
-                    session["nudged"].append(over_key)
-                if key in session["injected"]:
+            elif state == "clash":
+                reason = (rec.get("reason") or "").strip().rstrip(".")
+                nudge(key, "truce: %s and %s clash%s.\nRun /truce %s %s to settle it, or /truce allow %s %s "
+                           "to ignore it." % (a, b, ": " + reason if reason else "", a, b, a, b))
+            elif state == "bridged" and rec.get("bridge_hashes") != current:
+                # Stale: not injected; Nudged once per session, even after an injection
+                nudge("stale:" + key, "truce: the Bridge for %s and %s is Stale, a skill changed since it was "
+                                      "approved. Run /truce %s %s to re-approve it." % (a, b, a, b))
+            elif state == "bridged":
+                text = st.get_bridge(a, b)
+                if not (text and text.strip()):
                     continue
-                bridges.append(text.strip())
-                session["injected"].append(key)
+                tokens = bridge_tokens(text)
+                if tokens > BRIDGE_CAP:  # a hand edit over the cap is still injected
+                    nudge("over:" + key, "truce: the Bridge for %s and %s is over the %d-token cap (%d tokens) but "
+                                         "is still injected. Run /truce to see it." % (a, b, BRIDGE_CAP, tokens))
+                if key not in session["injected"]:
+                    bridges.append(text.strip())
+                    session["injected"].append(key)
     st.put_session(session_id, agent_id, session)
     return bridges, nudges
 
@@ -973,17 +986,34 @@ def cmd_hook(_args):
 
 
 def resolve_pair(names):
-    """{name: SKILL.md path} for a Pair of two different skills available here; (None, error line) otherwise."""
+    """{name: SKILL.md path} for a Pair of two different skills available here; None (error printed) otherwise."""
     cwd = os.getcwd()
     resolved = {}
     for n in names:
         r = resolve_skill(n, cwd)
         if not r:
-            return None, "truce: skill not found: %s" % n
+            print("truce: skill not found: %s" % n, file=sys.stderr)
+            return None
         resolved[r[0]] = r[1]
     if len(resolved) != 2:
-        return None, "truce: a Pair needs two different skills"
-    return resolved, None
+        print("truce: a Pair needs two different skills", file=sys.stderr)
+        return None
+    return resolved
+
+
+def check_lead(lead, a, b):
+    """True if lead is a or b; False (error printed) otherwise."""
+    if lead in (a, b):
+        return True
+    print("truce: the Lead must be %s or %s" % (a, b), file=sys.stderr)
+    return False
+
+
+def print_json(obj, **kwargs):
+    """Print obj as indented JSON; returns the exit code 0."""
+    json.dump(obj, sys.stdout, indent=2, **kwargs)
+    print()
+    return 0
 
 
 def _pair_skill_texts(resolved):
@@ -1000,9 +1030,8 @@ def cmd_propose(args):
     if len(args) != 2:
         print("usage: truce.py propose <a> <b>", file=sys.stderr)
         return 2
-    resolved, error = resolve_pair(args)
-    if error:
-        print(error, file=sys.stderr)
+    resolved = resolve_pair(args)
+    if not resolved:
         return 1
     a, b = sorted(resolved)
     try:
@@ -1013,10 +1042,8 @@ def cmd_propose(args):
     with st.lock():  # get_record may move a corrupt record aside
         rec = st.get_record(a, b)
     stored = rec.get("lead") if rec and rec.get("state") == "bridged" else None
-    json.dump({"skills": [a, b], "lead": ans["lead"], "reason": clean_text(ans["reason"]).strip(),
-               "stored_lead": stored}, sys.stdout, indent=2)
-    print()
-    return 0
+    return print_json({"skills": [a, b], "lead": ans["lead"], "reason": clean_text(ans["reason"]).strip(),
+                       "stored_lead": stored})
 
 
 def cmd_draft(args):
@@ -1024,20 +1051,16 @@ def cmd_draft(args):
     if len(args) != 4 or args[2] != "--lead":
         print("usage: truce.py draft <a> <b> --lead <name>", file=sys.stderr)
         return 2
-    resolved, error = resolve_pair(args[:2])
-    if error:
-        print(error, file=sys.stderr)
+    resolved = resolve_pair(args[:2])
+    if not resolved:
         return 1
     a, b = sorted(resolved)
     lead = args[3]
-    if lead not in (a, b):
-        print("truce: the Lead must be %s or %s" % (a, b), file=sys.stderr)
+    if not check_lead(lead, a, b):
         return 1
     other = b if lead == a else a
     try:
-        text = clean_text(run_claude(bridge_prompt(lead, other, _pair_skill_texts(resolved)))).strip()
-        if not text:
-            raise ModelCallFailed("the model returned no Bridge text")
+        text = ask_text(bridge_prompt(lead, other, _pair_skill_texts(resolved)))
     except (ModelCallFailed, OSError) as e:
         return _draft_failed("Bridge draft %s+%s" % (a, b), e)
     return _shorten_and_print(a, b, lead, text)
@@ -1048,9 +1071,8 @@ def cmd_edit(args):
     if len(args) != 4 or args[2] != "--instruction" or not args[3].strip():
         print("usage: truce.py edit <a> <b> --instruction <words>", file=sys.stderr)
         return 2
-    resolved, error = resolve_pair(args[:2])
-    if error:
-        print(error, file=sys.stderr)
+    resolved = resolve_pair(args[:2])
+    if not resolved:
         return 1
     a, b = sorted(resolved)
     st = store()
@@ -1074,16 +1096,12 @@ def _shorten_and_print(a, b, lead, text):
     if bridge_tokens(text) > BRIDGE_CAP:
         shortened = True
         try:
-            text = clean_text(run_claude(shorten_prompt(text))).strip()
-            if not text:
-                raise ModelCallFailed("the model returned no Bridge text")
+            text = ask_text(shorten_prompt(text))
         except (ModelCallFailed, OSError) as e:
             return _draft_failed("Bridge shortening %s+%s" % (a, b), e)
     tokens = bridge_tokens(text)
-    json.dump({"skills": [a, b], "lead": lead, "text": text, "tokens": tokens, "cap": BRIDGE_CAP,
-               "over_cap": tokens > BRIDGE_CAP, "shortened": shortened}, sys.stdout, indent=2)
-    print()
-    return 0
+    return print_json({"skills": [a, b], "lead": lead, "text": text, "tokens": tokens, "cap": BRIDGE_CAP,
+                       "over_cap": tokens > BRIDGE_CAP, "shortened": shortened})
 
 
 def _draft_failed(what, error):
@@ -1099,13 +1117,11 @@ def cmd_approve(args):
     if len(args) != 4 or args[2] != "--lead":
         print("usage: truce.py approve <a> <b> --lead <name>  (Bridge text on stdin)", file=sys.stderr)
         return 2
-    resolved, error = resolve_pair(args[:2])
-    if error:
-        print(error, file=sys.stderr)
+    resolved = resolve_pair(args[:2])
+    if not resolved:
         return 1
     a, b = sorted(resolved)
-    if args[3] not in (a, b):
-        print("truce: the Lead must be %s or %s" % (a, b), file=sys.stderr)
+    if not check_lead(args[3], a, b):
         return 1
     text = sys.stdin.read()
     if not text.strip():
@@ -1134,9 +1150,7 @@ def cmd_show(args):
         print("truce: no record for %s + %s" % tuple(sorted(args)), file=sys.stderr)
         return 1
     rec["bridge_path"] = st.bridge_path(*args)
-    json.dump(rec, sys.stdout, indent=2, sort_keys=True)
-    print()
-    return 0
+    return print_json(rec, sort_keys=True)
 
 
 def cmd_status(args):
@@ -1145,8 +1159,8 @@ def cmd_status(args):
         print("usage: truce.py status", file=sys.stderr)
         return 2
     cwd = os.getcwd()
-    out = {"pending": [], "stale": [], "missing_bridges": [], "corrupt": [], "unavailable": 0, "bridges": 0, "allows": 0,
-           "bridge_files": []}
+    out = {"pending": [], "stale": [], "missing_bridges": [], "corrupt": [], "unavailable": 0, "bridges": 0,
+           "allows": 0, "bridge_files": []}
     st = store()
     with st.lock():
         records = st.all_records()
@@ -1163,19 +1177,18 @@ def cmd_status(args):
             out["unavailable"] += 1
             continue
         if state == "bridged":
-            tokens = bridge_tokens(st.get_bridge(a, b) or "")
+            text = st.get_bridge(a, b) or ""
+            tokens = bridge_tokens(text)
             out["bridge_files"].append({"skills": [a, b], "path": st.bridge_path(a, b), "tokens": tokens,
                                         "over_cap": tokens > BRIDGE_CAP})
         hashes = {n: skill_hash(r[1]) for n, r in zip((a, b), found)}
         if state == "clash" and rec.get("verdict_hashes") == hashes:  # an older Verdict is reset at the next load
             out["pending"].append({"skills": [a, b], "reason": rec.get("reason")})
-        elif state == "bridged" and not (st.get_bridge(a, b) or "").strip():  # corrupt: injects nothing
+        elif state == "bridged" and not text.strip():  # corrupt: injects nothing
             out["missing_bridges"].append({"skills": [a, b], "path": st.bridge_path(a, b)})
         elif state == "bridged" and rec.get("bridge_hashes") != hashes:
             out["stale"].append({"skills": [a, b], "lead": rec.get("lead")})
-    json.dump(out, sys.stdout, indent=2)
-    print()
-    return 0
+    return print_json(out)
 
 
 def cmd_allow(args):
@@ -1240,7 +1253,9 @@ def _detect(st, a, path_a, b, path_b):
     return 0
 
 
-COMMANDS = {"hook": cmd_hook, "approve": cmd_approve, "allow": cmd_allow, "show": cmd_show, "propose": cmd_propose, "draft": cmd_draft, "edit": cmd_edit, "status": cmd_status, "detect": cmd_detect}
+COMMANDS = {"hook": cmd_hook, "approve": cmd_approve, "allow": cmd_allow, "show": cmd_show,
+            "propose": cmd_propose, "draft": cmd_draft, "edit": cmd_edit, "status": cmd_status,
+            "detect": cmd_detect}
 
 
 def main(argv):
