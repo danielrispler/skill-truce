@@ -1,0 +1,30 @@
+name: truce
+
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/truce/**", "bench/truce/**", ".github/workflows/truce.yml", ".gitattributes"]
+  pull_request:
+    paths: ["plugins/truce/**", "bench/truce/**", ".github/workflows/truce.yml", ".gitattributes"]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.9", "3.x"]
+        exclude:
+          - os: ubuntu-latest  # setup-python has no 3.9 for Ubuntu 26.04; 3.9 is covered on macOS and Windows
+            python: "3.9"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Plugin tests
+        run: python -m unittest discover -s plugins/truce/tests -v
+      - name: Benchmark tests
+        if: runner.os != 'Windows'
+        run: python -m unittest discover -s bench/truce

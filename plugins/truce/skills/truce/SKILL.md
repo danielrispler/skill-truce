@@ -4,7 +4,7 @@ description: Settle contradictions between skills. `/truce` lists what needs a d
 disable-model-invocation: true
 ---
 
-Run the core as `CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" python3 "${CLAUDE_PLUGIN_ROOT}/core/truce.py" <command>`, called `truce` below. The core owns every state change; this skill only reads its output and relays it.
+Run the core as `CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" bash "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" <command>`, called `truce` below. The core owns every state change; this skill only reads its output and relays it.
 
 Terms: a **Pair** is two skills active in the same session; a **Clash** is a Pair whose instructions contradict each other; the **Lead** is the skill whose rules win where they truly contradict; a **Bridge** is the short, user-approved note for a Pair (its Lead, how each contradiction resolves, one worked example), injected whenever the Pair is active; a Bridge is **Stale** when either skill changed since approval, and is not injected until re-approved; an **Allow** marks a Pair as needing no Bridge, and survives edits to either skill.
 

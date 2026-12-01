@@ -43,3 +43,5 @@ The Bridge arm's higher cost on the real Pairs ($10.41 vs $6.55) comes almost en
 ## Detector (held-out set)
 
 n=56, precision 0.84, recall 1.00.
+
+On `haiku` (2026-12-01, `claude -p --model haiku`, same set and prompt): precision 0.60 (21/35), recall 1.00 (21/21), 0 failed. All 14 errors are false flags on Pairs labelled no_clash, most reading an ordering rule in one skill (design first, test first, ask first) as contradicting the other. truce keeps the default model for its calls.

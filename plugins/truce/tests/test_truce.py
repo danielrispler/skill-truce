@@ -7,6 +7,7 @@ import importlib.util
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -16,12 +17,52 @@ import unittest
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "core" / "truce.py"
+WINDOWS = os.name == "nt"
+
+
+def alive(pid):
+    """Whether a process is still running (os.kill(pid, 0) would terminate it on Windows)."""
+    if WINDOWS:
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+        if not h:
+            return False
+        try:
+            return k.WaitForSingleObject(h, 0) == 0x102  # WAIT_TIMEOUT: not exited yet
+        finally:
+            k.CloseHandle(h)
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def running(fragment):
+    """Whether any other process's command line contains fragment."""
+    if WINDOWS:
+        ps = ("Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -and "
+              "$_.CommandLine.Contains('%s') } | Select-Object -First 1 -ExpandProperty ProcessId") % fragment.replace("'", "''")
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True).stdout
+        return bool(out.strip())
+    return subprocess.run(["pgrep", "-f", fragment], capture_output=True).returncode == 0
+
+
+def bash():
+    """Git Bash on Windows (not WSL's bash.exe in System32), bash elsewhere."""
+    git_bash = r"C:\Program Files\Git\bin\bash.exe"
+    return git_bash if WINDOWS and os.path.exists(git_bash) else "bash"
 
 # A stand-in for `claude`: records each call as calls/<pid>.json, creates the session folder real
 # `claude -p` creates under <config>/projects even with --no-session-persistence (as #25's stub does),
 # then acts as STUB_* variables say.
 STUB = """#!%s
 import json, os, re, signal, sys, time
+for stream in (sys.stdin, sys.stdout):  # claude speaks UTF-8 on every OS
+    stream.reconfigure(encoding="utf-8")
 d = os.environ["STUB_DIR"]
 config = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.environ["HOME"], ".claude")
 session = os.path.join(config, "projects", re.sub(r"[^A-Za-z0-9]", "-", os.getcwd()))
@@ -31,13 +72,13 @@ call = {"argv": sys.argv[1:], "cwd": os.getcwd(), "cwd_entries": os.listdir(".")
 os.makedirs(session, exist_ok=True)
 with open(os.path.join(session, "session.jsonl"), "w") as f:
     f.write("{}\\n")
-with open(os.path.join(d, "calls", "%%d.json" %% os.getpid()), "w") as f:
+with open(os.path.join(d, "calls", "%%020d-%%d.json" %% (time.time_ns(), os.getpid())), "w") as f:
     json.dump(call, f)
 while os.environ.get("STUB_WAIT") and not os.path.exists(os.path.join(d, "release")):
     time.sleep(0.05)
 time.sleep(float(os.environ.get("STUB_SLEEP", "0")))
 if os.environ.get("STUB_CRASH"):
-    os.kill(os.getppid(), signal.SIGKILL)
+    os.kill(os.getppid(), getattr(signal, "SIGKILL", signal.SIGTERM))
 outs = os.environ.get("STUB_OUTS")  # a JSON list: the n-th call (by start order) answers outs[n]
 n = len(os.listdir(os.path.join(d, "calls"))) - 1
 sys.stdout.write(json.loads(outs)[n] if outs else os.environ.get("STUB_OUT", ""))
@@ -57,24 +98,31 @@ class Fixture:
         self.cwd = self.repo / "sub"
         self.cwd.mkdir()
         self.home.mkdir()
+        self.config = self.home / ".claude"  # Claude Code's config folder; use_config_dir moves it
         self.stub_dir = self.tmp / "stub"
         (self.stub_dir / "calls").mkdir(parents=True)
         self.stub = self.stub_dir / "claude"
         self.stub.write_text(STUB)
         self.stub.chmod(0o755)
-        self.stub_env = {"TRUCE_CLAUDE": str(self.stub), "STUB_DIR": str(self.stub_dir)}
+        # Windows runs no shebang scripts, so there the stub is started by this Python.
+        command = shlex.join([sys.executable, str(self.stub)]) if WINDOWS else str(self.stub)
+        self.stub_env = {"TRUCE_CLAUDE": command, "STUB_DIR": str(self.stub_dir)}
 
     def cleanup(self):
         """Wait for Detectors still running on this fixture (their argv names its skill paths), then delete it."""
         if not self.tmp.exists():
             return  # already cleaned up
         self.release()
-        self.wait(lambda: subprocess.run(["pgrep", "-f", str(self.tmp)], capture_output=True).returncode != 0,
-                  "Detectors to exit", timeout=30)
+        self.wait(lambda: not running(str(self.tmp)), "Detectors to exit", timeout=30)
         shutil.rmtree(self.tmp, ignore_errors=True)
 
+    def use_config_dir(self):
+        """Move Claude Code's config folder out of HOME, as CLAUDE_CONFIG_DIR does."""
+        self.config = self.tmp / "config"
+        self.stub_env["CLAUDE_CONFIG_DIR"] = str(self.config)
+
     def personal_skill(self, name, text=None):
-        return self._skill(self.home / ".claude" / "skills", name, text)
+        return self._skill(self.config / "skills", name, text)
 
     def project_skill(self, name, text=None):
         return self._skill(self.repo / ".claude" / "skills", name, text)
@@ -90,20 +138,20 @@ class Fixture:
     def plugin(self, name, skills=(), market="mkt", version="1.0.0", enabled=True, scope="user", project_path=None,
                settings=None):
         """An installed plugin in the fixture HOME's plugin cache; returns its installPath."""
-        install = self.home / ".claude" / "plugins" / "cache" / market / name / version
+        install = self.config / "plugins" / "cache" / market / name / version
         for skill in skills:
             self._skill(install / "skills", skill, None)
         key = "%s@%s" % (name, market)
         entry = {"scope": scope, "installPath": str(install), "version": version}
         if project_path:
             entry["projectPath"] = str(project_path)
-        listing = self.home / ".claude" / "plugins" / "installed_plugins.json"
+        listing = self.config / "plugins" / "installed_plugins.json"
         doc = json.loads(listing.read_text()) if listing.exists() else {"version": 2, "plugins": {}}
         doc["plugins"].setdefault(key, []).append(entry)
         listing.parent.mkdir(parents=True, exist_ok=True)
         listing.write_text(json.dumps(doc))
         if settings is not False:
-            self.settings(settings or self.home / ".claude" / "settings.json", {key: enabled})
+            self.settings(settings or self.config / "settings.json", {key: enabled})
         return install
 
     @staticmethod
@@ -125,7 +173,7 @@ class Fixture:
         (root / (name + ".md")).write_text("\n".join(lines + ["---", "You are %s." % name, ""]))
 
     def personal_agent(self, name, skills=()):
-        self.agent(self.home / ".claude" / "agents", name, skills)
+        self.agent(self.config / "agents", name, skills)
 
     def subagent_start(self, agent_type, agent_id="agent-1", session="sess-1", **extra_env):
         return self.hook({"hook_event_name": "SubagentStart", "session_id": session,
@@ -135,6 +183,7 @@ class Fixture:
         drop = ("TRUCE_INTERNAL", "CI", "CLAUDE_PLUGIN_DATA", "CLAUDE_CONFIG_DIR")  # never the real config folder
         env = {k: v for k, v in os.environ.items() if k not in drop}
         env["HOME"] = str(self.home)
+        env["USERPROFILE"] = str(self.home)  # Windows reads ~ from here, not HOME
         env["CLAUDE_PLUGIN_DATA"] = str(self.data)
         env["TMPDIR"] = str(self.tmp)  # model-call folders a crashed Detector leaves behind go with the fixture
         env.update(self.stub_env)
@@ -144,7 +193,7 @@ class Fixture:
     def run(self, args, stdin="", **extra_env):
         return subprocess.run(
             [sys.executable, str(CORE)] + list(args),
-            input=stdin, capture_output=True, text=True, cwd=str(self.cwd), env=self.env(**extra_env),
+            input=stdin, capture_output=True, text=True, encoding="utf-8", cwd=str(self.cwd), env=self.env(**extra_env),
         )
 
     def load_event(self, skill, session="sess-1", agent=None):
@@ -247,13 +296,7 @@ class Fixture:
         """Wait for n stub calls, then for every Detector process that made them to exit."""
         calls = self.wait(lambda: len(self.calls()) >= n and self.calls(), "%d Detector calls" % n)
 
-        def gone(pid):
-            try:
-                os.kill(pid, 0)
-                return False
-            except ProcessLookupError:
-                return True
-        self.wait(lambda: all(gone(c["ppid"]) for c in calls), "Detectors to exit")
+        self.wait(lambda: not any(alive(c["ppid"]) for c in calls), "Detectors to exit")
         return calls
 
 
@@ -454,7 +497,10 @@ class TruceTest(unittest.TestCase):
         (kept / "SKILL.md").write_text("---\nname: gamma\n---\nGamma rules.\n")
         personal = self.f.home / ".claude" / "skills"
         personal.mkdir(parents=True)
-        (personal / "gamma").symlink_to(kept)
+        try:
+            (personal / "gamma").symlink_to(kept)
+        except OSError:
+            self.skipTest("this Windows account can't create symlinks")
         self.f.approve("beta", "gamma", "beta", "Beta leads.\n")
 
         self.f.load("beta")
@@ -478,6 +524,15 @@ class TruceTest(unittest.TestCase):
             self.f.approve("alpha", "plug:beta", "alpha", "Alpha leads.\n")
             self.f.load("alpha")
             self.assertIn("Alpha leads.", load())
+
+    def test_skills_and_plugins_are_found_under_claude_config_dir(self):
+        self.f.use_config_dir()
+        self.f.personal_skill("alpha")
+        self.f.plugin("plug", ["beta"])
+        p = self.f.approve("alpha", "plug:beta", "alpha", "Alpha leads.\n")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.f.load("alpha")
+        self.assertIn("Alpha leads.", self.f.load("plug:beta"))
 
     def test_plugin_skill_ignored_when_disabled_or_not_the_installed_version(self):
         self.f.personal_skill("alpha")
@@ -527,28 +582,73 @@ class TruceTest(unittest.TestCase):
         self.f.load("beta", **env)
         self.assertIn("Alpha leads.", self.f.load("alpha", **env))
 
-    def test_read_prefilter_never_starts_python_for_ordinary_reads(self):
-        hooks = json.loads((CORE.parents[1] / "hooks" / "hooks.json").read_text())["hooks"]["PreToolUse"]
-        commands = [h["command"] for e in hooks if e["matcher"] == "Read" for h in e["hooks"]]
-        self.assertEqual(len(commands), 1)
-        spy = self.f.tmp / "bin"
-        spy.mkdir()
+    def run_launcher(self, mode, event, spies, path_dirs=()):
+        """Run hooks/run.sh like Claude Code does, with stand-in Pythons that log their name instead of running."""
         log = self.f.tmp / "python-ran"
-        (spy / "python3").write_text("#!/bin/sh\necho ran >> '%s'\ncat > /dev/null\n" % log)
-        (spy / "python3").chmod(0o755)
+        for folder, names in spies.items():
+            folder.mkdir(parents=True, exist_ok=True)
+            for name in names:
+                (folder / name).write_text("#!/bin/sh\necho %s >> '%s'\ncat > /dev/null\n" % (name, log.as_posix()))
+                (folder / name).chmod(0o755)
+        path = os.pathsep.join([str(d) for d in list(spies) + list(path_dirs)] + [os.environ["PATH"]])
+        env = self.f.env(PATH=path, CLAUDE_PLUGIN_ROOT=CORE.parents[1].as_posix())
+        hooks = json.loads((CORE.parents[1] / "hooks" / "hooks.json").read_text())["hooks"]["PreToolUse"]
+        command = [h["command"] for e in hooks if e["matcher"] == ("Read" if mode == "read" else "Skill")
+                   for h in e["hooks"]][0]
+        command = command.replace("${CLAUDE_PLUGIN_ROOT}", CORE.parents[1].as_posix())
+        p = subprocess.run([bash(), "-c", command], input=json.dumps(event), capture_output=True, text=True,
+                           encoding="utf-8", env=env)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return log.read_text().split() if log.exists() else []
 
-        def run_hook(path):
-            event = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Read", "cwd": str(self.f.cwd),
-                                "tool_input": {"file_path": str(path)}})
-            env = self.f.env(PATH="%s:%s" % (spy, os.environ["PATH"]), CLAUDE_PLUGIN_ROOT=str(CORE.parents[1]))
-            return subprocess.run(["sh", "-c", commands[0]], input=event, capture_output=True, text=True, env=env)
+    def test_read_prefilter_never_starts_python_for_ordinary_reads(self):
+        spies = {self.f.tmp / "bin": ["python3", "python", "py"]}
 
-        for path in ("/etc/hosts", "/repo/src/main.py", "/repo/SKILL.md.bak", "/repo/docs/skill.md", "/repo/NOT-SKILL.md"):
-            p = run_hook(path)
-            self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertFalse(log.exists(), "python ran for an ordinary read")
-        run_hook("/repo/.claude/skills/x/SKILL.md")
-        self.assertTrue(log.exists(), "python did not run for a SKILL.md read")
+        def ran_for(path):
+            event = {"hook_event_name": "PreToolUse", "tool_name": "Read", "cwd": str(self.f.cwd),
+                     "tool_input": {"file_path": path}}
+            return self.run_launcher("read", event, spies)
+
+        for path in ("/etc/hosts", "/repo/src/main.py", "/repo/SKILL.md.bak", "/repo/docs/skill.md", "/repo/NOT-SKILL.md",
+                     "C:\\repo\\src\\main.py", "C:\\repo\\NOT-SKILL.md"):
+            self.assertEqual(ran_for(path), [], "python ran for an ordinary read of " + path)
+        self.assertEqual(len(ran_for("/repo/.claude/skills/x/SKILL.md")), 1, "python did not run for a SKILL.md read")
+        self.assertEqual(len(ran_for("C:\\repo\\.claude\\skills\\x\\SKILL.md")), 2,
+                         "python did not run for a Windows SKILL.md read")
+
+    @unittest.skipUnless(WINDOWS, "Windows only")
+    def test_windows_launcher_skips_store_aliases_for_a_real_python(self):
+        alias = self.f.tmp / "Microsoft" / "WindowsApps"
+        ran = self.run_launcher("hook", {"hook_event_name": "SessionStart"},
+                                {alias: ["python3"], self.f.tmp / "bin": ["python"]})
+        self.assertEqual(ran, ["python"])
+
+    def test_the_skill_runs_core_commands_through_the_launcher(self):
+        skill = (CORE.parents[1] / "skills" / "truce" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn('bash "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" <command>', skill)
+        self.f.personal_skill("alpha")
+        self.f.personal_skill("beta")
+        launcher = (CORE.parents[1] / "hooks" / "run.sh").as_posix()
+        p = subprocess.run([bash(), launcher, "approve", "alpha", "beta", "--lead", "alpha"], input="Alpha leads.\n",
+                           capture_output=True, text=True, encoding="utf-8", cwd=str(self.f.cwd), env=self.f.env())
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.f.show("alpha", "beta")["state"], "bridged")
+
+    def test_non_ascii_bridge_text_round_trips(self):
+        self.f.personal_skill("alpha")
+        self.f.personal_skill("beta")
+        text = "Alpha leads \u2192 ask first \u2014 tokens \u00f7 4, \u201cquoted\u201d.\n"
+        p = self.f.approve("alpha", "beta", "alpha", text)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.f.load("alpha")
+        self.assertIn(text.strip(), self.f.load("beta"))
+
+    def test_names_with_either_path_separator_resolve_to_nothing(self):
+        self.f.personal_skill("alpha")
+        self.f.personal_skill("beta")
+        for name in ("../alpha", "x/alpha", "x\\alpha", "..\\alpha"):
+            self.assertIsNone(self.f.load(name))
+        self.assertEqual(self.f.calls(), [])
 
     def test_subagent_preloading_a_bridged_pair_gets_the_bridge_once(self):
         self.f.personal_skill("alpha")
@@ -629,8 +729,7 @@ class DetectorTest(unittest.TestCase):
         self.f.load(a, session=session, **env)
         self.f.load(b, session=session, **env)
         self.f.wait(lambda: len(self.f.error_lines()) > before, "an error-log line for %s+%s" % (a, b))
-        self.f.wait(lambda: subprocess.run(["pgrep", "-f", "detect %s" % a], capture_output=True).returncode != 0,
-                    "the Detector to exit")
+        self.f.wait(lambda: not running("detect %s" % a), "the Detector to exit")
         lines = self.f.error_lines()[before:]
         self.assertEqual(len(lines), 1, lines)
         self.assertIn(logged, lines[0])
@@ -772,6 +871,14 @@ class DetectorTest(unittest.TestCase):
         [skipped] = [p for p in pairs if states[p] == "unseen"]
         self.f.load("gamma")  # a later load tries the skipped Pair again
         self.f.wait_state(skipped[0], skipped[1], "no-clash")
+
+    def test_a_finished_detector_leaves_no_in_flight_lock(self):
+        self.f.answer("NO_CLASH", 0.9)
+        self.f.load("alpha")
+        self.f.load("beta")
+        self.f.wait_state("alpha", "beta", "no-clash")
+        self.f.wait_detectors_done(1)
+        self.assertEqual(os.listdir(self.f.data / "inflight"), [])
 
     def test_in_flight_lock_of_a_crashed_detector_expires_after_the_timeout(self):
         self.f.answer("CLASH", 0.9)
@@ -996,6 +1103,7 @@ class VerdictEditTest(unittest.TestCase):
         self.f.load("alpha", session="s1")
         self.f.load("beta", session="s1")
         self.assertEqual(self.f.show("alpha", "beta")["state"], "no-clash")
+        self.f.stub_env["STUB_WAIT"] = "1"  # hold the Detector the edit starts, so `unseen` can be seen
         self.f.personal_skill("beta", "---\nname: beta\n---\nEdited mid-session.\n")
         self.f.load("gamma", session="s1")
         self.assertEqual(self.f.show("alpha", "beta")["state"], "unseen")
@@ -1549,7 +1657,7 @@ class PromptDocsTest(unittest.TestCase):
         spec.loader.exec_module(core)
         for const, doc in self.COPIES.items():
             with self.subTest(const):
-                text = (self.DOCS / doc).read_text()
+                text = (self.DOCS / doc).read_text(encoding="utf-8")
                 # The same extraction as bench/truce/skillclash/gen_bridges.py's prompt_template.
                 prompt = re.search(r"## Prompt\n\n```text\n(.*?)\n```", text, re.S).group(1)
                 self.assertEqual(getattr(core, const), prompt + "\n")

@@ -1,4 +1,18 @@
 {
   "name": "truce",
-  "description": "Keeps skills active in the same session from silently overriding each other, by injecting a short user-approved Bridge for each Pair"
+  "version": "0.1.0",
+  "description": "Keeps skills active in the same session from silently overriding each other, by injecting a short user-approved Bridge for each Pair",
+  "icon": ".claude-plugin/icon.png",
+  "author": {
+    "name": "Daniel Rispler",
+    "url": "https://github.com/danielrispler"
+  },
+  "homepage": "https://github.com/danielrispler/skill-truce",
+  "repository": "https://github.com/danielrispler/skill-truce",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "conflicts",
+    "hooks"
+  ]
 }

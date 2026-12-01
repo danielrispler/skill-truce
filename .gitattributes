@@ -1,0 +1,6 @@
+# truce: check out with LF on every OS, so Git Bash on Windows can run plugins/truce/hooks/run.sh
+# and the tests compare the same bytes everywhere. Binary files are detected and left alone.
+plugins/truce/** text=auto eol=lf
+bench/truce/** text=auto eol=lf
+docs/truce/** text=auto eol=lf
+.github/workflows/truce.yml text eol=lf
