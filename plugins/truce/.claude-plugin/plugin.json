@@ -1,6 +1,6 @@
 {
   "name": "truce",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Keeps skills active in the same session from silently overriding each other, by injecting a short user-approved Bridge for each Pair",
   "icon": ".claude-plugin/icon.png",
   "author": {
