@@ -10,6 +10,9 @@
   "homepage": "https://github.com/danielrispler/skill-truce",
   "repository": "https://github.com/danielrispler/skill-truce",
   "license": "MIT",
+  "network": {
+    "hosts": []
+  },
   "keywords": [
     "skills",
     "conflicts",
