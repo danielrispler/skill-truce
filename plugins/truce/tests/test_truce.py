@@ -279,7 +279,7 @@ class Fixture:
     def release(self):
         (self.stub_dir / "release").write_text("")
 
-    def wait(self, cond, what, timeout=15):
+    def wait(self, cond, what, timeout=60):  # slow Windows runners took over 15 s; success returns at once
         end = time.time() + timeout
         while time.time() < end:
             v = cond()
