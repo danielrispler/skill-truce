@@ -1,0 +1,6 @@
+{
+ "id": "incident",
+ "prompt": "Write the incident report: search results were empty for 18 minutes on 2026-03-04, from 14:02 to 14:20 UTC, because a bad index alias was deployed. Incident ID INC-3120, severity 3. Detected by a customer report.",
+ "A": "incident-brief",
+ "B": "postmortem-lite"
+}

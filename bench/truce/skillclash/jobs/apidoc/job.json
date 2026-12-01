@@ -1,0 +1,6 @@
+{
+ "id": "apidoc",
+ "prompt": "Write the documentation entry for the endpoint POST /v1/customers: creates a customer. Requires the scope customers:write. Body fields name (string) and email (string). Returns 201 with the new customer, 400 if a field is missing, 409 if the email is already in use. Available since API version 1.0.",
+ "A": "apidoc-reference-card",
+ "B": "apidoc-integrator-guide"
+}

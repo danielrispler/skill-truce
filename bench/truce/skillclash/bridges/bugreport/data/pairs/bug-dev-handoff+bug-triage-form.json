@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "bug-dev-handoff": "a4c7289e68d8ecf60a59a3a211121f76da0dd42ffb39fd09860dc6dbb41681eb",
+    "bug-triage-form": "a195a50c039b021a32a44dc4645edfc20bd8fe96a891941598df0b1f30128882"
+  },
+  "confidence": null,
+  "lead": "bug-dev-handoff",
+  "reason": null,
+  "skills": [
+    "bug-dev-handoff",
+    "bug-triage-form"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:20:45+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

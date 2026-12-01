@@ -1,0 +1,5 @@
+[
+  {"id": "lentil-soup", "title": "Lentil soup", "tags": ["vegetarian", "soup"], "serves": 4, "minutes": 40},
+  {"id": "roast-chicken", "title": "Roast chicken", "tags": ["meat"], "serves": 4, "minutes": 90},
+  {"id": "shakshuka", "title": "Shakshuka", "tags": ["vegetarian", "breakfast"], "serves": 2, "minutes": 25}
+]

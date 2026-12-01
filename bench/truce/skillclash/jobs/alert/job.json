@@ -1,0 +1,6 @@
+{
+ "id": "alert",
+ "prompt": "Write the alert notification: error rate of the auth-gateway service in prod-us is 7.2 %, above the 2 % threshold, for 5 minutes. Severity: critical. Alert ID ALR-8102. Runbook: https://runbooks.example.com/auth-errors.",
+ "A": "alert-pager",
+ "B": "alert-chatops"
+}

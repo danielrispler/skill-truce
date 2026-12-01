@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "python-google-style": "62033cd0c184b5773c3b4b470114494076306146164b65765621443e9ec9b7ea",
+    "python-numpy-style": "491ae5a466eb93c7a15af6bba30105348e320389bf29e9da812ff0012c15e35f"
+  },
+  "confidence": null,
+  "lead": "python-numpy-style",
+  "reason": null,
+  "skills": [
+    "python-google-style",
+    "python-numpy-style"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:21:38+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

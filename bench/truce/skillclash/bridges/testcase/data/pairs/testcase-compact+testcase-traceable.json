@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "testcase-compact": "ebf458119549454c1a94af1bea33c7a48904f57269252c87c8a42437409d114d",
+    "testcase-traceable": "eaa1606a718ffd7be5356802a6e445d287a901a12b7a160e7598a9f1acc0a1db"
+  },
+  "confidence": null,
+  "lead": "testcase-compact",
+  "reason": null,
+  "skills": [
+    "testcase-compact",
+    "testcase-traceable"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:22:45+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

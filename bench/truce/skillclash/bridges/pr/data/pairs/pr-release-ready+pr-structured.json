@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "pr-release-ready": "a3d0d85411d820a6fadd1ab46c3436827ab8a638cb3f6a63f819867d96caa4b0",
+    "pr-structured": "58280d7104fa1aac8708bff51292509229087db993a825dc16456fefd987beea"
+  },
+  "confidence": null,
+  "lead": "pr-structured",
+  "reason": null,
+  "skills": [
+    "pr-release-ready",
+    "pr-structured"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:21:29+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

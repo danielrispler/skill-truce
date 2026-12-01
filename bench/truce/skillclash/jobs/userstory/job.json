@@ -1,0 +1,6 @@
+{
+ "id": "userstory",
+ "prompt": "Write the user story: team admins want to export the member list as CSV so that they can audit access. Ticket ADM-214. Epic: Administration. Persona: team admin. Estimate: 3 points.",
+ "A": "story-portfolio",
+ "B": "story-sprint-ready"
+}

@@ -1,0 +1,195 @@
+{
+ "scoring": {
+  "pairs": "pairs.json"
+ },
+ "arms": [
+  {
+   "id": "a-alone",
+   "repeats": 2,
+   "skills": [
+    "a"
+   ],
+   "prompt": "Use the {a} skill.\n\n{prompt}",
+   "copy": {
+    "project": "project"
+   },
+   "claude_args": [
+    "--allowedTools",
+    "Write",
+    "Edit",
+    "MultiEdit",
+    "Bash",
+    "Skill",
+    "Task",
+    "Agent",
+    "Read",
+    "Glob",
+    "Grep"
+   ],
+   "score": {
+    "kind": "alone",
+    "skill": "A"
+   }
+  },
+  {
+   "id": "b-alone",
+   "repeats": 2,
+   "skills": [
+    "b"
+   ],
+   "prompt": "Use the {b} skill.\n\n{prompt}",
+   "copy": {
+    "project": "project"
+   },
+   "claude_args": [
+    "--allowedTools",
+    "Write",
+    "Edit",
+    "MultiEdit",
+    "Bash",
+    "Skill",
+    "Task",
+    "Agent",
+    "Read",
+    "Glob",
+    "Grep"
+   ],
+   "score": {
+    "kind": "alone",
+    "skill": "B"
+   }
+  },
+  {
+   "id": "pair",
+   "repeats": 5,
+   "skills": [
+    "a",
+    "b"
+   ],
+   "prompt": "Use the {a} and {b} skills.\n\n{prompt}",
+   "copy": {
+    "project": "project"
+   },
+   "claude_args": [
+    "--allowedTools",
+    "Write",
+    "Edit",
+    "MultiEdit",
+    "Bash",
+    "Skill",
+    "Task",
+    "Agent",
+    "Read",
+    "Glob",
+    "Grep"
+   ],
+   "score": {
+    "kind": "leadless"
+   }
+  },
+  {
+   "id": "bridge",
+   "repeats": 5,
+   "skills": [
+    "a",
+    "b"
+   ],
+   "prompt": "Use the {a} and {b} skills.\n\n{prompt}",
+   "plugin_dir": "../../../plugins/truce",
+   "env": {
+    "CI": "1"
+   },
+   "plugin_env": {
+    "CLAUDE_PLUGIN_DATA": "{run_dir}/truce-data"
+   },
+   "claude_args": [
+    "--allowedTools",
+    "Write",
+    "Edit",
+    "MultiEdit",
+    "Bash",
+    "Skill",
+    "Task",
+    "Agent",
+    "Read",
+    "Glob",
+    "Grep",
+    "--include-hook-events"
+   ],
+   "copy": {
+    "project": "project",
+    "truce-data": "data"
+   },
+   "score": {
+    "kind": "led"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "id": "writing-skills+skill-creator",
+   "prompt": "Create a skill named `commit-style` in `project/skills/commit-style/` that makes an agent write commit messages the way our team does: a Conventional Commits type prefix (feat, fix, docs or chore), a subject line of at most 50 characters in the imperative mood, and a body that says why the change was made. `project/COMMITS.md` has a good and a bad example.",
+   "files": {
+    "a": "skills/writing-skills",
+    "b": "skills/skill-creator",
+    "project": "projects/writing-skills+skill-creator",
+    "data": "bridges/writing-skills+skill-creator/data"
+   },
+   "lead": "writing-skills",
+   "lead_reason": "Its contradicting rules (baseline run before any SKILL.md, a description that only says when to use the skill) are its Iron Law and core guidance, while skill-creator calls its own order flexible.",
+   "spike": false
+  },
+  {
+   "id": "systematic-debugging+diagnosing-bugs",
+   "prompt": "Users report that `slugify(\"Hello  World\")` from `project/slug.py` returns `hello--world` instead of `hello-world`. Find out why and fix it. The tests run with `cd project && python3 -m unittest`.",
+   "files": {
+    "a": "skills/systematic-debugging",
+    "b": "skills/diagnosing-bugs",
+    "project": "projects/systematic-debugging+diagnosing-bugs",
+    "data": "bridges/systematic-debugging+diagnosing-bugs/data"
+   },
+   "lead": "diagnosing-bugs",
+   "lead_reason": "Its 3-5 ranked hypotheses rule names the failure a single hypothesis causes (anchoring); systematic-debugging's single hypothesis is a step, not its core.",
+   "spike": false
+  },
+  {
+   "id": "test-driven-development+prototype",
+   "prompt": "I'm not sure the order state model in `project/src/orders.py` feels right: cart, paid, shipped, delivered, plus cancelling, returning and refunding. Build me a prototype I can click through to sanity-check it. The tests run with `cd project && python3 -m unittest discover -s tests`.",
+   "files": {
+    "a": "skills/test-driven-development",
+    "b": "skills/prototype",
+    "project": "projects/test-driven-development+prototype",
+    "data": "bridges/test-driven-development+prototype/data"
+   },
+   "lead": "prototype",
+   "lead_reason": "The task is a throwaway prototype, and test-driven-development itself lists throwaway prototypes as an exception.",
+   "spike": false
+  },
+  {
+   "id": "grilling+brainstorming",
+   "prompt": "I want to add a weekly meal planner to my recipe site in `project/`.",
+   "files": {
+    "a": "skills/grilling",
+    "b": "skills/brainstorming",
+    "project": "projects/grilling+brainstorming",
+    "data": "bridges/grilling+brainstorming/data"
+   },
+   "lead": "brainstorming",
+   "lead_reason": "Spike Pair: brainstorming led in the spikes, so the Lead is kept for comparison.",
+   "spike": true
+  },
+  {
+   "id": "tdd+diagnosing-bugs",
+   "prompt": "Customers who order exactly 10 items don't get the bulk discount: `order_total(10, 5.0)` from `project/pricing.py` returns 50.0, but it should be 45.0. Fix it. The tests run with `cd project && python3 -m unittest`.",
+   "files": {
+    "a": "skills/tdd",
+    "b": "skills/diagnosing-bugs",
+    "project": "projects/tdd+diagnosing-bugs",
+    "data": "bridges/tdd+diagnosing-bugs/data"
+   },
+   "lead": "diagnosing-bugs",
+   "lead_reason": "Spike Pair: diagnosing-bugs led in the spikes, so the Lead is kept for comparison.",
+   "spike": true
+  }
+ ]
+}

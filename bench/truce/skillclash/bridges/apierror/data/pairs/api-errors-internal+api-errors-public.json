@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "api-errors-internal": "0e5128e08203c4f420b8dd55980dfd6070916113e802f40cd3d276313f0e54c7",
+    "api-errors-public": "60fa8553a7bb6efe82f1c2c260e6671719890f03444e1e2e63c3cdd1f767fc00"
+  },
+  "confidence": null,
+  "lead": "api-errors-internal",
+  "reason": null,
+  "skills": [
+    "api-errors-internal",
+    "api-errors-public"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:20:22+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

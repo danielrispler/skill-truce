@@ -1,0 +1,6 @@
+{
+ "id": "support",
+ "prompt": "Write the support reply to David Chen (ticket 51907): he was charged twice for his annual plan. The duplicate charge was refunded today and will appear on his statement. Help article: https://help.example.com/billing-refunds. Agent: Amira.",
+ "A": "support-formal",
+ "B": "support-friendly"
+}

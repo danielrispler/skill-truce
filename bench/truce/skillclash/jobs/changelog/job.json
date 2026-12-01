@@ -1,0 +1,6 @@
+{
+ "id": "changelog",
+ "prompt": "Write the changelog entry for version 1.8.0, released on 2026-04-14. Added webhook signing (issue #201, by @noor). Fixed duplicate emails on retry (issue #188, by @viktor). Breaking: the legacy API key header X-Key was removed.",
+ "A": "keep-a-changelog",
+ "B": "release-announcement"
+}

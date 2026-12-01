@@ -1,0 +1,6 @@
+{
+ "id": "dockerfile",
+ "prompt": "Write the Dockerfile for a Node.js 20 Express service that listens on port 3000, installs dependencies with `npm ci` and starts with `node server.js`. Owning team: storefront.",
+ "A": "dockerfile-hardened",
+ "B": "dockerfile-catalog"
+}

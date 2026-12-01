@@ -1,0 +1,6 @@
+{
+ "id": "bugreport",
+ "prompt": "Write the bug report: the profile photo upload spinner never stops when the image is larger than 5 MB. App version 2.14.0, Safari 17 on macOS 14. Console shows `413 Payload Too Large`. Reporter: Leila Haddad.",
+ "A": "bug-triage-form",
+ "B": "bug-dev-handoff"
+}

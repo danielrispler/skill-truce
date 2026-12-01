@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "story-portfolio": "a7d02e379357dc8e272811f2533edb4560f31056b8ec5b81e3e82f1e1167e862",
+    "story-sprint-ready": "621c5c539baf372994adb42f100a8710e6e02d1f5e0aa5bd97eb6fce2992841a"
+  },
+  "confidence": null,
+  "lead": "story-sprint-ready",
+  "reason": null,
+  "skills": [
+    "story-portfolio",
+    "story-sprint-ready"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:23:05+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

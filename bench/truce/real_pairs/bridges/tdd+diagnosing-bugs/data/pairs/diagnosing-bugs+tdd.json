@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "diagnosing-bugs": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
+    "tdd": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0"
+  },
+  "confidence": null,
+  "lead": "diagnosing-bugs",
+  "reason": null,
+  "skills": [
+    "diagnosing-bugs",
+    "tdd"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:25:44+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

@@ -1,0 +1,6 @@
+{
+ "id": "commit",
+ "prompt": "Write the commit message: fix a null pointer crash in the invoice PDF renderer when the customer has no billing address. Ticket BILL-482. Author: Dana Kim. Component: invoicing.",
+ "A": "conventional-commits",
+ "B": "ticket-first-commits"
+}

@@ -1,0 +1,6 @@
+{
+ "id": "pr",
+ "prompt": "Write the pull request description: migrate the user table primary key from int to bigint. Ticket DB-915. Reviewer: @nina. Labels: database, migration.",
+ "A": "pr-structured",
+ "B": "pr-release-ready"
+}

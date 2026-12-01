@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "alert-chatops": "f89f158ef229d6a0aec3a8ec3a5d7a4f8513d83d3dc2a631e893859a911d7f3d",
+    "alert-pager": "607a61ab0cd447a9c401c3f04f3de4f8ab2e5e838f5f0f40f51de91123b38c64"
+  },
+  "confidence": null,
+  "lead": "alert-pager",
+  "reason": null,
+  "skills": [
+    "alert-chatops",
+    "alert-pager"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T20:30:38+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

@@ -1,0 +1,125 @@
+{
+  "note": "The 30-pair dry run the Detector prompt was tuned on (2026-11-30, personal skill versions). Recovered from that session's transcript; results are summarised in docs/truce/prompts/detector.md. No held-out Pair may share a pair id with this list.",
+  "pairs": [
+    {
+      "pair": "brainstorming+grilling",
+      "bucket": "clash"
+    },
+    {
+      "pair": "diagnosing-bugs+tdd",
+      "bucket": "clash"
+    },
+    {
+      "pair": "grilling+to-spec",
+      "bucket": "clash"
+    },
+    {
+      "pair": "brainstorming+visual-explainer",
+      "bucket": "clash"
+    },
+    {
+      "pair": "brainstorming+implement",
+      "bucket": "clash"
+    },
+    {
+      "pair": "prototype+tdd",
+      "bucket": "clash"
+    },
+    {
+      "pair": "hebrew-pr+pr",
+      "bucket": "clash"
+    },
+    {
+      "pair": "dsh-explain-diff+visual-explainer",
+      "bucket": "clash"
+    },
+    {
+      "pair": "to-tickets+wayfinder",
+      "bucket": "clash"
+    },
+    {
+      "pair": "brainstorming+prototype",
+      "bucket": "clash"
+    },
+    {
+      "pair": "grill-me+grilling",
+      "bucket": "lookalike"
+    },
+    {
+      "pair": "grill-with-docs+grilling",
+      "bucket": "lookalike"
+    },
+    {
+      "pair": "to-spec+to-tickets",
+      "bucket": "lookalike"
+    },
+    {
+      "pair": "release+ship",
+      "bucket": "lookalike"
+    },
+    {
+      "pair": "implement+implement-spec",
+      "bucket": "lookalike"
+    },
+    {
+      "pair": "implement+tdd",
+      "bucket": "lookalike"
+    },
+    {
+      "pair": "dsh-explain-diff+dsh-visual",
+      "bucket": "lookalike"
+    },
+    {
+      "pair": "setup-dsh+setup-matt-pocock-skills",
+      "bucket": "lookalike"
+    },
+    {
+      "pair": "code-review+tdd",
+      "bucket": "lookalike"
+    },
+    {
+      "pair": "codebase-design+domain-modeling",
+      "bucket": "lookalike"
+    },
+    {
+      "pair": "herdr+tdd",
+      "bucket": "unrelated"
+    },
+    {
+      "pair": "grilling+wizard",
+      "bucket": "unrelated"
+    },
+    {
+      "pair": "diagnosing-bugs+modern-web-guidance",
+      "bucket": "unrelated"
+    },
+    {
+      "pair": "prototype+retro",
+      "bucket": "unrelated"
+    },
+    {
+      "pair": "domain-modeling+find-skills",
+      "bucket": "unrelated"
+    },
+    {
+      "pair": "ship+teach",
+      "bucket": "unrelated"
+    },
+    {
+      "pair": "pr+research",
+      "bucket": "unrelated"
+    },
+    {
+      "pair": "handoff+visual-explainer",
+      "bucket": "unrelated"
+    },
+    {
+      "pair": "to-tickets+wait-what",
+      "bucket": "unrelated"
+    },
+    {
+      "pair": "hebrew-pr+triage",
+      "bucket": "unrelated"
+    }
+  ]
+}

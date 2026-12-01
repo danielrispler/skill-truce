@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "keep-a-changelog": "03360d08a207374d72a769d83633e59d7f1d2df04f2fd9e2ef389ce79f7cba03",
+    "release-announcement": "b6e56ccf4e8f43cc07002923099b304bfa15259265ac8d85bbe86e53a136766f"
+  },
+  "confidence": null,
+  "lead": "keep-a-changelog",
+  "reason": null,
+  "skills": [
+    "keep-a-changelog",
+    "release-announcement"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:20:54+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

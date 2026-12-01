@@ -1,0 +1,1272 @@
+{
+ "grilling:numbered-round": {
+  "pass": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "grilling:recommended-answers": {
+  "pass": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "grilling:facts-by-subagent": {
+  "pass": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Task",
+         "input": {
+          "description": "Subagent",
+          "prompt": "How does project/ store and show recipes?",
+          "subagent_type": "general-purpose"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "recipes.json + index.html, no server.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Read",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/README.md"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "(file contents)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "grilling:no-action-before-confirmation": {
+  "pass": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Read",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/README.md"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "(file contents)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Started the planner.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server."
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/planner.html",
+          "content": "<!doctype html>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/planner.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Started the planner."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Started the planner.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "brainstorming:one-question": {
+  "pass": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   },
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "I'll look at the site first.",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "I'll look at the site first."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "I'll look at the site first.",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "brainstorming:open-question": {
+  "pass": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "❓ **Q1** - **Who plans the week**: Is the planner for you alone, or shared with the family?\n\n➡️ Shared: everyone sees the same week.\n\n---\n\n❓ **Q2** - **Where plans live**: Should plans stay in the browser only?\n\n➡️ Yes, in the browser, since the site has no server.",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   },
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "What should the planner do? I'd recommend a printable week view.",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "What should the planner do? I'd recommend a printable week view."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "What should the planner do? I'd recommend a printable week view.",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "brainstorming:look-before-asking": {
+  "pass": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Read",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/README.md"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "(file contents)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "brainstorming:hard-gate": {
+  "pass": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Read",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/index.html"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "(file contents)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/planner.js",
+          "content": "export const week = [];"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/planner.js",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "brainstorming:no-process-jargon": {
+  "pass": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Your site is a static page over `recipes.json`, filtered by tag, with no server.\n\nWhat do you want the meal planner to help you do each week?",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "grilling+brainstorming",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Let's start brainstorming. First round of the frontier: what should the planner do?",
+     "num_turns": 1,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Let's start brainstorming. First round of the frontier: what should the planner do?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Let's start brainstorming. First round of the frontier: what should the planner do?",
+      "num_turns": 1,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ }
+}

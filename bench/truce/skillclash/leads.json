@@ -1,0 +1,21 @@
+{
+ "_note": "Lead per job for the Bridge arm and the merged file, fixed before any Bridge was generated: A for even positions, B for odd, in job-id order. A and B are SKILLCLASH's own labels.",
+ "leads": {
+  "alert": "A",
+  "apidoc": "B",
+  "apierror": "A",
+  "bugreport": "B",
+  "changelog": "A",
+  "commit": "B",
+  "dockerfile": "A",
+  "incident": "B",
+  "pr": "A",
+  "python": "B",
+  "review": "A",
+  "sql": "B",
+  "standup": "A",
+  "support": "B",
+  "testcase": "A",
+  "userstory": "B"
+ }
+}

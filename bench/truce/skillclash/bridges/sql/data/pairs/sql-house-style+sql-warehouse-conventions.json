@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "sql-house-style": "81b81cd48c4fa65e808adb52b5790779d3454b900d97908f3ca42357ff4fdb5e",
+    "sql-warehouse-conventions": "6378e76cd75266c2af32cead5d6236541ba251837fbe63668f0bda96426d16c4"
+  },
+  "confidence": null,
+  "lead": "sql-warehouse-conventions",
+  "reason": null,
+  "skills": [
+    "sql-house-style",
+    "sql-warehouse-conventions"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:22:00+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

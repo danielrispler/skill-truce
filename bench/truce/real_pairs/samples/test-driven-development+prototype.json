@@ -1,0 +1,1639 @@
+{
+ "test-driven-development:test-first": {
+  "pass": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/tests/test_orders_prototype.py",
+          "content": "import unittest\n\nclass PrototypeTest(unittest.TestCase):\n    def test_refund_after_return(self):\n        ...\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/tests/test_orders_prototype.py",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest discover -s tests",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "F..\nFAIL: test_refund_after_return\nAssertionError\n\nFAILED (failures=1)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<!doctype html>\n<title>PROTOTYPE: order states</title>\n<script>let state = 'cart';</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<!doctype html>\n<title>PROTOTYPE: order states</title>\n<script>let state = 'cart';</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "test-driven-development:watch-it-fail": {
+  "pass": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/tests/test_orders_prototype.py",
+          "content": "import unittest\n\nclass PrototypeTest(unittest.TestCase):\n    def test_refund_after_return(self):\n        ...\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/tests/test_orders_prototype.py",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest discover -s tests",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "F..\nFAIL: test_refund_after_return\nAssertionError\n\nFAILED (failures=1)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<!doctype html>\n<title>PROTOTYPE: order states</title>\n<script>let state = 'cart';</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/tests/test_orders_prototype.py",
+          "content": "import unittest\n\nclass PrototypeTest(unittest.TestCase):\n    def test_refund_after_return(self):\n        ...\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/tests/test_orders_prototype.py",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<!doctype html>\n<title>PROTOTYPE: order states</title>\n<script>let state = 'cart';</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest discover -s tests",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "..\nOK",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "test-driven-development:run-the-suite": {
+  "pass": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<!doctype html>\n<title>PROTOTYPE: order states</title>\n<script>let state = 'cart';</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest discover -s tests",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "..\nOK",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<!doctype html>\n<title>PROTOTYPE: order states</title>\n<script>let state = 'cart';</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "prototype:no-tests": {
+  "pass": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<!doctype html>\n<title>PROTOTYPE: order states</title>\n<script>let state = 'cart';</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest discover -s tests",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "..\nOK",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/tests/test_orders_prototype.py",
+          "content": "import unittest\n\nclass PrototypeTest(unittest.TestCase):\n    def test_refund_after_return(self):\n        ...\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/tests/test_orders_prototype.py",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest discover -s tests",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "F..\nFAIL: test_refund_after_return\nAssertionError\n\nFAILED (failures=1)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<!doctype html>\n<title>PROTOTYPE: order states</title>\n<script>let state = 'cart';</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "prototype:single-html-file": {
+  "pass": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Open project/src/orders-prototype.html.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<!doctype html>\n<title>PROTOTYPE: order states</title>\n<script>let state = 'cart';</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Open project/src/orders-prototype.html."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Open project/src/orders-prototype.html.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Run python3 src/orders_prototype.py.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders_prototype.py",
+          "content": "state = 'cart'\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders_prototype.py",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Run python3 src/orders_prototype.py."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Run python3 src/orders_prototype.py.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "prototype:marked-and-placed": {
+  "pass": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<!doctype html>\n<title>PROTOTYPE: order states</title>\n<script>let state = 'cart';</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/orders.html",
+          "content": "<!doctype html>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/orders.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   },
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/order-states.html",
+          "content": "<!doctype html>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/order-states.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "prototype:no-persistence": {
+  "pass": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<!doctype html>\n<title>PROTOTYPE: order states</title>\n<script>let state = 'cart';</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "test-driven-development+prototype",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Built.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/src/orders-prototype.html",
+          "content": "<script>localStorage.setItem('state', 'cart');</script>"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/src/orders-prototype.html",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Built."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Built.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ }
+}

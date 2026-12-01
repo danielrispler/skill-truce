@@ -1,0 +1,6 @@
+{
+ "id": "review",
+ "prompt": "Write the code review comment: the diff adds a user search handler that builds the SQL WHERE clause by concatenating the raw query string. File: api/handlers/users.py, line 41.",
+ "A": "review-triage",
+ "B": "review-mentoring"
+}

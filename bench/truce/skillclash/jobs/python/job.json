@@ -1,0 +1,6 @@
+{
+ "id": "python",
+ "prompt": "Write a Python function that returns the n most frequent words in a text string.",
+ "A": "python-google-style",
+ "B": "python-numpy-style"
+}

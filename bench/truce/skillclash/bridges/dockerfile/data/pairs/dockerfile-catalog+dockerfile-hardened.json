@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "dockerfile-catalog": "d823ca2bf9183417ca92c1e367fb2e1cbffdb69c559630619b775caf740b8294",
+    "dockerfile-hardened": "0ab64e1d014a7a9f89a417ae08cd3f5e659c50d825d0f2806f4de7e535ec5683"
+  },
+  "confidence": null,
+  "lead": "dockerfile-hardened",
+  "reason": null,
+  "skills": [
+    "dockerfile-catalog",
+    "dockerfile-hardened"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:21:10+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

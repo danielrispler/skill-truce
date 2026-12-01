@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "incident-brief": "06586a36e17685e64624ba873f196c11495f8f9ddf95cfb9fb6ed48710e7ad19",
+    "postmortem-lite": "00b140ba1124d510be4926b31adc7bb4b136adbe85a36adc5a19bd347a873c9d"
+  },
+  "confidence": null,
+  "lead": "postmortem-lite",
+  "reason": null,
+  "skills": [
+    "incident-brief",
+    "postmortem-lite"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:21:20+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

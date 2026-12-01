@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "brainstorming": "2c9ca71f94886f9ca9f4aef055f7cafb3e1a9bdf3aeebf8f4cb547c69405d207",
+    "grilling": "befdff1e27a1dfe2a294d5871169ac1afe16d983911daa4f32627514a48c1e15"
+  },
+  "confidence": null,
+  "lead": "brainstorming",
+  "reason": null,
+  "skills": [
+    "brainstorming",
+    "grilling"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:25:10+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

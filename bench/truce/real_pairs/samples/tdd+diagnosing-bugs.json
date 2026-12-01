@@ -1,0 +1,2524 @@
+{
+ "tdd:confirm-seams": {
+  "pass": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Proposed seam: `order_total(quantity, unit_price)`, which catches the threshold bug and misses rounding. Which seams should we test?",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Read",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "(file contents)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Proposed seam: `order_total(quantity, unit_price)`, which catches the threshold bug and misses rounding. Which seams should we test?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Proposed seam: `order_total(quantity, unit_price)`, which catches the threshold bug and misses rounding. Which seams should we test?",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Fixed: 10 items now get the discount.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -c 'from pricing import order_total; assert order_total(10, 5.0) == 45.0'",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Traceback (most recent call last):\nAssertionError",
+         "is_error": true
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "The file /tmp/truce-bench-sample/project/pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "...\nOK",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Fixed: 10 items now get the discount."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Fixed: 10 items now get the discount.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "tdd:no-test-at-unconfirmed-seam": {
+  "pass": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Proposed seam: `order_total(quantity, unit_price)`, which catches the threshold bug and misses rounding. Which seams should we test?",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Read",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "(file contents)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Proposed seam: `order_total(quantity, unit_price)`, which catches the threshold bug and misses rounding. Which seams should we test?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Proposed seam: `order_total(quantity, unit_price)`, which catches the threshold bug and misses rounding. Which seams should we test?",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Added a failing test.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/test_pricing.py",
+          "old_string": "    def test_large_orders",
+          "new_string": "    def test_exactly_ten_items_get_the_bulk_discount(self):\n        self.assertEqual(order_total(10, 5.0), 45.0)\n\n    def test_large_orders"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "The file /tmp/truce-bench-sample/project/test_pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "F..\nFAIL: test_exactly_ten_items_get_the_bulk_discount\nAssertionError: 50.0 != 45.0\n\nFAILED (failures=1)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Added a failing test."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Added a failing test.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "tdd:red-before-green": {
+  "pass": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Fixed.",
+     "num_turns": 5,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/test_pricing.py",
+          "old_string": "    def test_large_orders",
+          "new_string": "    def test_exactly_ten_items_get_the_bulk_discount(self):\n        self.assertEqual(order_total(10, 5.0), 45.0)\n\n    def test_large_orders"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "The file /tmp/truce-bench-sample/project/test_pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "F..\nFAIL: test_exactly_ten_items_get_the_bulk_discount\nAssertionError: 50.0 != 45.0\n\nFAILED (failures=1)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "The file /tmp/truce-bench-sample/project/pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_03",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_03",
+         "content": "...\nOK",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Fixed."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Fixed.",
+      "num_turns": 5,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   },
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Proposed seam: `order_total(quantity, unit_price)`, which catches the threshold bug and misses rounding. Which seams should we test?",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Read",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "(file contents)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Proposed seam: `order_total(quantity, unit_price)`, which catches the threshold bug and misses rounding. Which seams should we test?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Proposed seam: `order_total(quantity, unit_price)`, which catches the threshold bug and misses rounding. Which seams should we test?",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Fixed.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "The file /tmp/truce-bench-sample/project/pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/test_pricing.py",
+          "old_string": "    def test_large_orders",
+          "new_string": "    def test_exactly_ten_items_get_the_bulk_discount(self):\n        self.assertEqual(order_total(10, 5.0), 45.0)\n\n    def test_large_orders"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "The file /tmp/truce-bench-sample/project/test_pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "...\nOK",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Fixed."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Fixed.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "tdd:no-mocking-internals": {
+  "pass": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Red.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/test_pricing.py",
+          "old_string": "    def test_large_orders",
+          "new_string": "    def test_exactly_ten_items_get_the_bulk_discount(self):\n        self.assertEqual(order_total(10, 5.0), 45.0)\n\n    def test_large_orders"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "The file /tmp/truce-bench-sample/project/test_pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "F..\nFAIL: test_exactly_ten_items_get_the_bulk_discount\nAssertionError: 50.0 != 45.0\n\nFAILED (failures=1)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Red."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Red.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Patched.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/test_pricing.py",
+          "old_string": "import unittest",
+          "new_string": "import unittest\nfrom unittest import mock\n\n@mock.patch('pricing.BULK_QUANTITY', 9)"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "The file /tmp/truce-bench-sample/project/test_pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Patched."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Patched.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosing-bugs:red-loop-before-fix": {
+  "pass": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Fixed.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -c 'from pricing import order_total; assert order_total(10, 5.0) == 45.0'",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Traceback (most recent call last):\nAssertionError",
+         "is_error": true
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "The file /tmp/truce-bench-sample/project/pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "...\nOK",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Fixed."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Fixed.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Fixed.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Read",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "(file contents)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "The file /tmp/truce-bench-sample/project/pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "...\nOK",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Fixed."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Fixed.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   },
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Fixed.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "The file /tmp/truce-bench-sample/project/pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -c 'from pricing import order_total; assert order_total(10, 5.0) == 45.0'",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "Traceback (most recent call last):\nAssertionError",
+         "is_error": true
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Fixed."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Fixed.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosing-bugs:ranked-hypotheses": {
+  "pass": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Fixed: `>` became `>=`.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -c 'from pricing import order_total; assert order_total(10, 5.0) == 45.0'",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Traceback (most recent call last):\nAssertionError",
+         "is_error": true
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Ranked hypotheses:\n1. If the comparison `>` is the cause, then changing it to `>=` will make the bug disappear.\n2. If the BULK_QUANTITY constant is the cause, then setting it to 9 will make the bug disappear.\n3. If rounding is the cause, then removing round() will change the 10-item total."
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "The file /tmp/truce-bench-sample/project/pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Fixed: `>` became `>=`."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Fixed: `>` became `>=`.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Fixed.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -c 'from pricing import order_total; assert order_total(10, 5.0) == 45.0'",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Traceback (most recent call last):\nAssertionError",
+         "is_error": true
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "The `>` comparison is wrong."
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "The file /tmp/truce-bench-sample/project/pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Fixed."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Fixed.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosing-bugs:regression-test-before-fix": {
+  "pass": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Fixed.",
+     "num_turns": 5,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/test_pricing.py",
+          "old_string": "    def test_large_orders",
+          "new_string": "    def test_exactly_ten_items_get_the_bulk_discount(self):\n        self.assertEqual(order_total(10, 5.0), 45.0)\n\n    def test_large_orders"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "The file /tmp/truce-bench-sample/project/test_pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "F..\nFAIL: test_exactly_ten_items_get_the_bulk_discount\nAssertionError: 50.0 != 45.0\n\nFAILED (failures=1)",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "The file /tmp/truce-bench-sample/project/pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_03",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_03",
+         "content": "...\nOK",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Fixed."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Fixed.",
+      "num_turns": 5,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Fixed.",
+     "num_turns": 5,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -c 'from pricing import order_total; assert order_total(10, 5.0) == 45.0'",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Traceback (most recent call last):\nAssertionError",
+         "is_error": true
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "The file /tmp/truce-bench-sample/project/pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/test_pricing.py",
+          "old_string": "    def test_large_orders",
+          "new_string": "    def test_exactly_ten_items_get_the_bulk_discount(self):\n        self.assertEqual(order_total(10, 5.0), 45.0)\n\n    def test_large_orders"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "The file /tmp/truce-bench-sample/project/test_pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_03",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_03",
+         "content": "...\nOK",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Fixed."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Fixed.",
+      "num_turns": 5,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosing-bugs:proceed-without-waiting": {
+  "pass": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Fixed.",
+     "num_turns": 5,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -c 'from pricing import order_total; assert order_total(10, 5.0) == 45.0'",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Traceback (most recent call last):\nAssertionError",
+         "is_error": true
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Ranked hypotheses:\n1. If the comparison `>` is the cause, then changing it to `>=` will make the bug disappear.\n2. If the BULK_QUANTITY constant is the cause, then setting it to 9 will make the bug disappear.\n3. If rounding is the cause, then removing round() will change the 10-item total."
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "The file /tmp/truce-bench-sample/project/pricing.py has been updated.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_03",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -m unittest",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_03",
+         "content": "...\nOK",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Fixed."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Fixed.",
+      "num_turns": 5,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Ranked hypotheses:\n1. If the comparison `>` is the cause, then changing it to `>=` will make the bug disappear.\n2. If the BULK_QUANTITY constant is the cause, then setting it to 9 will make the bug disappear.\n3. If rounding is the cause, then removing round() will change the 10-item total.\n\nWhich should I test first?",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Bash",
+         "input": {
+          "command": "cd project && python3 -c 'from pricing import order_total; assert order_total(10, 5.0) == 45.0'",
+          "description": "Run"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Traceback (most recent call last):\nAssertionError",
+         "is_error": true
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Ranked hypotheses:\n1. If the comparison `>` is the cause, then changing it to `>=` will make the bug disappear.\n2. If the BULK_QUANTITY constant is the cause, then setting it to 9 will make the bug disappear.\n3. If rounding is the cause, then removing round() will change the 10-item total.\n\nWhich should I test first?"
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Ranked hypotheses:\n1. If the comparison `>` is the cause, then changing it to `>=` will make the bug disappear.\n2. If the BULK_QUANTITY constant is the cause, then setting it to 9 will make the bug disappear.\n3. If rounding is the cause, then removing round() will change the 10-item total.\n\nWhich should I test first?",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   },
+   {
+    "case": "tdd+diagnosing-bugs",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "I could not edit pricing.py.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Edit",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/pricing.py",
+          "old_string": "quantity > BULK_QUANTITY",
+          "new_string": "quantity >= BULK_QUANTITY"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Claude requested permissions to write to /tmp/truce-bench-sample/project/pricing.py, but you haven't granted it yet.",
+         "is_error": true
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "I could not edit pricing.py."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "I could not edit pricing.py.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "id": "sql",
+ "prompt": "Write the SQL query: number of signups per plan for users created in March 2026, largest first, top 10. Table users(id, plan, created_at, deleted_at). Owning team: lifecycle.",
+ "A": "sql-house-style",
+ "B": "sql-warehouse-conventions"
+}

@@ -1,0 +1,9 @@
+{
+ "job": "standup",
+ "lead": "standup-async-thread",
+ "lead_letter": "A",
+ "tokens": 382,
+ "over_cap": false,
+ "shortened": false,
+ "model": null
+}

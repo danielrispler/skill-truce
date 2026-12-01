@@ -1,0 +1,4 @@
+{
+  "name": "truce",
+  "description": "Keeps skills active in the same session from silently overriding each other, by injecting a short user-approved Bridge for each Pair"
+}

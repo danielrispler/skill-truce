@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "standup-async-thread": "95e36f492a8e338367288faf25d58a2dccdcf2c9844e5719a88a1b07a03db70a",
+    "standup-manager-digest": "47c9d0a9b9375a6cad0a1c8837f837321f564c75bde394d80262c9c1a490fa93"
+  },
+  "confidence": null,
+  "lead": "standup-async-thread",
+  "reason": null,
+  "skills": [
+    "standup-async-thread",
+    "standup-manager-digest"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:22:09+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

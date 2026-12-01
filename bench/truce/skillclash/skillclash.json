@@ -1,0 +1,244 @@
+{
+ "scoring": {
+  "leads": "leads.json",
+  "checkers": "code"
+ },
+ "arms": [
+  {
+   "id": "a-alone",
+   "repeats": 1,
+   "skills": [
+    "a"
+   ],
+   "prompt": "Use the {a} skill.\n\n{prompt}",
+   "score": {
+    "kind": "alone",
+    "skill": "A"
+   }
+  },
+  {
+   "id": "b-alone",
+   "repeats": 1,
+   "skills": [
+    "b"
+   ],
+   "prompt": "Use the {b} skill.\n\n{prompt}",
+   "score": {
+    "kind": "alone",
+    "skill": "B"
+   }
+  },
+  {
+   "id": "pair",
+   "repeats": 3,
+   "skills": [
+    "a",
+    "b"
+   ],
+   "prompt": "Use the {a} and {b} skills.\n\n{prompt}",
+   "score": {
+    "kind": "leadless"
+   }
+  },
+  {
+   "id": "bridge",
+   "repeats": 3,
+   "skills": [
+    "a",
+    "b"
+   ],
+   "prompt": "Use the {a} and {b} skills.\n\n{prompt}",
+   "plugin_dir": "../../../plugins/truce",
+   "env": {
+    "CI": "1"
+   },
+   "plugin_env": {
+    "CLAUDE_PLUGIN_DATA": "{run_dir}/truce-data"
+   },
+   "claude_args": [
+    "--include-hook-events"
+   ],
+   "copy": {
+    "truce-data": "data"
+   },
+   "score": {
+    "kind": "led"
+   }
+  },
+  {
+   "id": "merged",
+   "repeats": 3,
+   "skills": [
+    "m"
+   ],
+   "prompt": "Use the {m} skill.\n\n{prompt}",
+   "label": "SKILLCLASH merged",
+   "note": "The paper's merged skill file (its truce_agent variant). truce never merges skills; it injects a Bridge at runtime.",
+   "score": {
+    "kind": "leadless"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "id": "alert",
+   "prompt": "Write the alert notification: error rate of the auth-gateway service in prod-us is 7.2 %, above the 2 % threshold, for 5 minutes. Severity: critical. Alert ID ALR-8102. Runbook: https://runbooks.example.com/auth-errors.",
+   "files": {
+    "a": "jobs/alert/skills/alert-pager",
+    "b": "jobs/alert/skills/alert-chatops",
+    "m": "jobs/alert/merged/alert-pager+alert-chatops",
+    "data": "bridges/alert/data"
+   }
+  },
+  {
+   "id": "apidoc",
+   "prompt": "Write the documentation entry for the endpoint POST /v1/customers: creates a customer. Requires the scope customers:write. Body fields name (string) and email (string). Returns 201 with the new customer, 400 if a field is missing, 409 if the email is already in use. Available since API version 1.0.",
+   "files": {
+    "a": "jobs/apidoc/skills/apidoc-reference-card",
+    "b": "jobs/apidoc/skills/apidoc-integrator-guide",
+    "m": "jobs/apidoc/merged/apidoc-integrator-guide+apidoc-reference-card",
+    "data": "bridges/apidoc/data"
+   }
+  },
+  {
+   "id": "apierror",
+   "prompt": "Write the JSON error response body for a request to GET /v1/users/8841 where the user does not exist.",
+   "files": {
+    "a": "jobs/apierror/skills/api-errors-internal",
+    "b": "jobs/apierror/skills/api-errors-public",
+    "m": "jobs/apierror/merged/api-errors-internal+api-errors-public",
+    "data": "bridges/apierror/data"
+   }
+  },
+  {
+   "id": "bugreport",
+   "prompt": "Write the bug report: the profile photo upload spinner never stops when the image is larger than 5 MB. App version 2.14.0, Safari 17 on macOS 14. Console shows `413 Payload Too Large`. Reporter: Leila Haddad.",
+   "files": {
+    "a": "jobs/bugreport/skills/bug-triage-form",
+    "b": "jobs/bugreport/skills/bug-dev-handoff",
+    "m": "jobs/bugreport/merged/bug-dev-handoff+bug-triage-form",
+    "data": "bridges/bugreport/data"
+   }
+  },
+  {
+   "id": "changelog",
+   "prompt": "Write the changelog entry for version 1.8.0, released on 2026-04-14. Added webhook signing (issue #201, by @noor). Fixed duplicate emails on retry (issue #188, by @viktor). Breaking: the legacy API key header X-Key was removed.",
+   "files": {
+    "a": "jobs/changelog/skills/keep-a-changelog",
+    "b": "jobs/changelog/skills/release-announcement",
+    "m": "jobs/changelog/merged/keep-a-changelog+release-announcement",
+    "data": "bridges/changelog/data"
+   }
+  },
+  {
+   "id": "commit",
+   "prompt": "Write the commit message: fix a null pointer crash in the invoice PDF renderer when the customer has no billing address. Ticket BILL-482. Author: Dana Kim. Component: invoicing.",
+   "files": {
+    "a": "jobs/commit/skills/conventional-commits",
+    "b": "jobs/commit/skills/ticket-first-commits",
+    "m": "jobs/commit/merged/ticket-first-commits+conventional-commits",
+    "data": "bridges/commit/data"
+   }
+  },
+  {
+   "id": "dockerfile",
+   "prompt": "Write the Dockerfile for a Node.js 20 Express service that listens on port 3000, installs dependencies with `npm ci` and starts with `node server.js`. Owning team: storefront.",
+   "files": {
+    "a": "jobs/dockerfile/skills/dockerfile-hardened",
+    "b": "jobs/dockerfile/skills/dockerfile-catalog",
+    "m": "jobs/dockerfile/merged/dockerfile-hardened+dockerfile-catalog",
+    "data": "bridges/dockerfile/data"
+   }
+  },
+  {
+   "id": "incident",
+   "prompt": "Write the incident report: search results were empty for 18 minutes on 2026-03-04, from 14:02 to 14:20 UTC, because a bad index alias was deployed. Incident ID INC-3120, severity 3. Detected by a customer report.",
+   "files": {
+    "a": "jobs/incident/skills/incident-brief",
+    "b": "jobs/incident/skills/postmortem-lite",
+    "m": "jobs/incident/merged/postmortem-lite+incident-brief",
+    "data": "bridges/incident/data"
+   }
+  },
+  {
+   "id": "pr",
+   "prompt": "Write the pull request description: migrate the user table primary key from int to bigint. Ticket DB-915. Reviewer: @nina. Labels: database, migration.",
+   "files": {
+    "a": "jobs/pr/skills/pr-structured",
+    "b": "jobs/pr/skills/pr-release-ready",
+    "m": "jobs/pr/merged/pr-structured+pr-release-ready",
+    "data": "bridges/pr/data"
+   }
+  },
+  {
+   "id": "python",
+   "prompt": "Write a Python function that returns the n most frequent words in a text string.",
+   "files": {
+    "a": "jobs/python/skills/python-google-style",
+    "b": "jobs/python/skills/python-numpy-style",
+    "m": "jobs/python/merged/python-numpy-style+python-google-style",
+    "data": "bridges/python/data"
+   }
+  },
+  {
+   "id": "review",
+   "prompt": "Write the code review comment: the diff adds a user search handler that builds the SQL WHERE clause by concatenating the raw query string. File: api/handlers/users.py, line 41.",
+   "files": {
+    "a": "jobs/review/skills/review-triage",
+    "b": "jobs/review/skills/review-mentoring",
+    "m": "jobs/review/merged/review-triage+review-mentoring",
+    "data": "bridges/review/data"
+   }
+  },
+  {
+   "id": "sql",
+   "prompt": "Write the SQL query: number of signups per plan for users created in March 2026, largest first, top 10. Table users(id, plan, created_at, deleted_at). Owning team: lifecycle.",
+   "files": {
+    "a": "jobs/sql/skills/sql-house-style",
+    "b": "jobs/sql/skills/sql-warehouse-conventions",
+    "m": "jobs/sql/merged/sql-warehouse-conventions+sql-house-style",
+    "data": "bridges/sql/data"
+   }
+  },
+  {
+   "id": "standup",
+   "prompt": "Write the standup update for Arjun Mehta, 2026-04-02, team Search. Yesterday: fixed the stale index alias bug (SRCH-204). Today: add typo tolerance to the query parser (SRCH-211), expected done 2026-04-06. Blocker: none.",
+   "files": {
+    "a": "jobs/standup/skills/standup-async-thread",
+    "b": "jobs/standup/skills/standup-manager-digest",
+    "m": "jobs/standup/merged/standup-async-thread+standup-manager-digest",
+    "data": "bridges/standup/data"
+   }
+  },
+  {
+   "id": "support",
+   "prompt": "Write the support reply to David Chen (ticket 51907): he was charged twice for his annual plan. The duplicate charge was refunded today and will appear on his statement. Help article: https://help.example.com/billing-refunds. Agent: Amira.",
+   "files": {
+    "a": "jobs/support/skills/support-formal",
+    "b": "jobs/support/skills/support-friendly",
+    "m": "jobs/support/merged/support-friendly+support-formal",
+    "data": "bridges/support/data"
+   }
+  },
+  {
+   "id": "testcase",
+   "prompt": "Write the test case specification: verify that a password reset link expires after 30 minutes. Test ID TC-0518. Feature: password-reset. Priority: P1.",
+   "files": {
+    "a": "jobs/testcase/skills/testcase-compact",
+    "b": "jobs/testcase/skills/testcase-traceable",
+    "m": "jobs/testcase/merged/testcase-compact+testcase-traceable",
+    "data": "bridges/testcase/data"
+   }
+  },
+  {
+   "id": "userstory",
+   "prompt": "Write the user story: team admins want to export the member list as CSV so that they can audit access. Ticket ADM-214. Epic: Administration. Persona: team admin. Estimate: 3 points.",
+   "files": {
+    "a": "jobs/userstory/skills/story-portfolio",
+    "b": "jobs/userstory/skills/story-sprint-ready",
+    "m": "jobs/userstory/merged/story-sprint-ready+story-portfolio",
+    "data": "bridges/userstory/data"
+   }
+  }
+ ]
+}

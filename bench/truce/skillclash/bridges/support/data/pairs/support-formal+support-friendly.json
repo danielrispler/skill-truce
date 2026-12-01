@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "support-formal": "c28cf347ce890eff196c9c42b54e28e052127436336f7b8572ab583a4bfa4a83",
+    "support-friendly": "0b8fcde3553d7ee8a054db251809054addb938c751e610a45c2153d4174ad396"
+  },
+  "confidence": null,
+  "lead": "support-friendly",
+  "reason": null,
+  "skills": [
+    "support-formal",
+    "support-friendly"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:22:22+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "review-mentoring": "b892868330580982e043f2968ffdf4b92ed05e2dcb8a3e3fa4605ec91d67b437",
+    "review-triage": "8b3a276a1c069f41d7f2d2aa611a3aaf44249f649cadf49027913278201694e1"
+  },
+  "confidence": null,
+  "lead": "review-triage",
+  "reason": null,
+  "skills": [
+    "review-mentoring",
+    "review-triage"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:21:47+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

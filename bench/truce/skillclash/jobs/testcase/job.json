@@ -1,0 +1,6 @@
+{
+ "id": "testcase",
+ "prompt": "Write the test case specification: verify that a password reset link expires after 30 minutes. Test ID TC-0518. Feature: password-reset. Priority: P1.",
+ "A": "testcase-compact",
+ "B": "testcase-traceable"
+}

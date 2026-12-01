@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Family recipes</title>
+<select id="tag"><option value="">All</option></select>
+<ul id="list"></ul>
+<script>
+fetch("recipes.json").then(r => r.json()).then(recipes => {
+  const list = document.getElementById("list"), tag = document.getElementById("tag");
+  for (const t of new Set(recipes.flatMap(r => r.tags))) tag.add(new Option(t, t));
+  const show = () => list.replaceChildren(...recipes
+    .filter(r => !tag.value || r.tags.includes(tag.value))
+    .map(r => Object.assign(document.createElement("li"), {textContent: r.title})));
+  tag.onchange = show;
+  show();
+});
+</script>

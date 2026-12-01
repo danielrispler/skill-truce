@@ -1,0 +1,6 @@
+{
+ "id": "standup",
+ "prompt": "Write the standup update for Arjun Mehta, 2026-04-02, team Search. Yesterday: fixed the stale index alias bug (SRCH-204). Today: add typo tolerance to the query parser (SRCH-211), expected done 2026-04-06. Blocker: none.",
+ "A": "standup-async-thread",
+ "B": "standup-manager-digest"
+}

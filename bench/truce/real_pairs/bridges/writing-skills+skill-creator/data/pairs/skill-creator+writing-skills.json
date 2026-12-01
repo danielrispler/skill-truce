@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "skill-creator": "dcd4803e61e913e6fc27294184cd3a71f09f5e924ff20c8a9a20173e7b3c2bcf",
+    "writing-skills": "8cb3ac68c6d8c4bb46886b998b09af7989643cab8bd0e46ee86dd62e64546bbe"
+  },
+  "confidence": null,
+  "lead": "writing-skills",
+  "reason": null,
+  "skills": [
+    "skill-creator",
+    "writing-skills"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:23:43+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

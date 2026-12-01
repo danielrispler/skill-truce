@@ -2,7 +2,7 @@
 
 The blind generator used in spike v2 (2026-11-30, Claude Code 2.1.326, default model). It sees only the raw `SKILL.md` files and the lead order, never the task or grading rules. Recovered from the session transcript after the spike folder was deleted.
 
-v1 uses it for Pairs only, with `{LEAD}` set to the confirmed Lead first. The cap was 300 tokens in the spike; the generator overshot to 309–507 tokens (characters ÷ 4), which is why v1 caps at 400 with one "shorten" retry. The Lead-proposal step that runs before it, the "shorten" retry and the edit call (whose output starts with `Lead: <name>`) have no prompts yet; they are written in the first slice.
+v1 uses it for Pairs only, with `{LEAD}` set to the confirmed Lead first. The cap was 300 tokens in the spike; the generator overshot to 309–507 tokens (characters ÷ 4), which is why v1 caps at 400 with one "shorten" retry. The Lead-proposal step that runs before it, the "shorten" retry and the edit call (whose output starts with `Lead: <name>`) have their own prompts: [lead-proposal.md](lead-proposal.md), [shorten.md](shorten.md) and [edit.md](edit.md).
 
 ## Invocation
 

@@ -1,0 +1,6 @@
+{
+ "id": "apierror",
+ "prompt": "Write the JSON error response body for a request to GET /v1/users/8841 where the user does not exist.",
+ "A": "api-errors-internal",
+ "B": "api-errors-public"
+}

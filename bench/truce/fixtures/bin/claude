@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Stub `claude` for the runner tests. Never calls a model.
+
+Logs each call to $STUB_LOG, creates the session folder real `claude -p`
+creates under <config>/projects even with --no-session-persistence, prints a
+stream-json transcript whose result carries total_cost_usd=$STUB_COST, and
+hangs forever on the call whose 0-based index is $STUB_HANG_AT, and exits 1
+with no result on the call whose index is $STUB_FAIL_AT, and returns a
+usage-limit error result on the call whose index is $STUB_LIMIT_AT, and a
+non-usage error result that mentions a limit (a 400 context-limit error) on the
+call whose index is $STUB_ERROR_AT. Every transcript carries a tool_result with
+is_error, as real ones often do.
+"""
+import json
+import os
+import re
+import sys
+import time
+
+log = os.environ["STUB_LOG"]
+calls = 0
+if os.path.exists(log):
+    with open(log) as f:
+        calls = sum(1 for _ in f)
+
+cwd = os.getcwd()
+skills_dir = os.path.join(cwd, ".claude", "skills")
+entry = {
+    "argv": sys.argv[1:],
+    "cwd": cwd,
+    "skills": sorted(os.listdir(skills_dir)) if os.path.isdir(skills_dir) else [],
+    "CLAUDECODE": os.environ.get("CLAUDECODE"),
+    "env": {k: v for k, v in os.environ.items() if k == "CI" or k.startswith("TRUCE")},
+    "files": {os.path.relpath(os.path.join(d, n), cwd): open(os.path.join(d, n)).read()
+              for d, _, names in os.walk(cwd) for n in names},
+}
+with open(log, "a") as f:
+    f.write(json.dumps(entry) + "\n")
+
+config = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.environ["HOME"], ".claude")
+session = os.path.join(config, "projects", re.sub(r"[^A-Za-z0-9]", "-", cwd))
+os.makedirs(session, exist_ok=True)
+with open(os.path.join(session, "session.jsonl"), "w") as f:
+    f.write("{}\n")
+
+if os.environ.get("STUB_HANG_AT") == str(calls):
+    time.sleep(3600)
+if os.environ.get("STUB_FAIL_AT") == str(calls):
+    print("stub: simulated crash", file=sys.stderr)
+    sys.exit(1)
+
+cost = float(os.environ.get("STUB_COST", "0.01"))
+limit = os.environ.get("STUB_LIMIT_AT") == str(calls)
+error = os.environ.get("STUB_ERROR_AT") == str(calls)
+result = {"type": "result", "subtype": "success", "is_error": limit or error, "total_cost_usd": cost, "result": "done"}
+if limit:
+    result.update(result="You've hit your 5-hour limit", api_error_status=429, api_error="usage_limit_reached")
+if error:
+    result.update(result="API Error: 400 input length and max_tokens exceed context limit", api_error_status=400)
+for event in [
+    {"type": "system", "subtype": "init", "cwd": cwd},
+    {"type": "assistant", "message": {"content": [{"type": "text", "text": "done"}]}},
+    {"type": "user", "message": {"content": [
+        {"type": "tool_result", "tool_use_id": "t1", "is_error": True, "content": "no such file"}]}},
+    result,
+]:
+    print(json.dumps(event), flush=True)

@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "apidoc-integrator-guide": "2adb2f55c880087329821bacdb0753573e6a1b54700e658369d4cf89d4621692",
+    "apidoc-reference-card": "a2abdba7c7d0de9e9dd69f8119cd578cad9252de29b18490f4f2ce97eb90094d"
+  },
+  "confidence": null,
+  "lead": "apidoc-integrator-guide",
+  "reason": null,
+  "skills": [
+    "apidoc-integrator-guide",
+    "apidoc-reference-card"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:20:14+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

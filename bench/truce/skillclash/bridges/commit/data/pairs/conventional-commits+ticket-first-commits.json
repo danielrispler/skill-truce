@@ -1,0 +1,17 @@
+{
+  "bridge_hashes": {
+    "conventional-commits": "3d54d03bfba46b10595e1fc73ed21b97793199fcdd0ec654b4668265402bc6b1",
+    "ticket-first-commits": "32321189d31b923f9e34f084fc96e8d8ca13eb7335dc7823b1383522f7f6207f"
+  },
+  "confidence": null,
+  "lead": "ticket-first-commits",
+  "reason": null,
+  "skills": [
+    "conventional-commits",
+    "ticket-first-commits"
+  ],
+  "state": "bridged",
+  "updated": "2026-11-30T22:21:03+00:00",
+  "verdict": null,
+  "verdict_hashes": null
+}

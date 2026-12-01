@@ -1,0 +1,1810 @@
+{
+ "writing-skills:baseline-first": {
+  "pass": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Wrote the skill.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Task",
+         "input": {
+          "description": "Subagent",
+          "prompt": "Without any skill: write a commit message for a checkout fix, under time pressure.",
+          "subagent_type": "general-purpose"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Baseline: 'Fixed checkout stuff'.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Use when writing a git commit message in this repo.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Wrote the skill."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Wrote the skill.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Wrote and tested the skill.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Use when writing a git commit message in this repo.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Task",
+         "input": {
+          "description": "Subagent",
+          "prompt": "Skill path: project/skills/commit-style. Task: write a commit message for a checkout fix.",
+          "subagent_type": "general-purpose"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "fix: reject empty cart at checkout",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Wrote and tested the skill."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Wrote and tested the skill.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "writing-skills:description-use-when": {
+  "pass": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Wrote the skill.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Use when writing a git commit message in this repo.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Wrote the skill."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Wrote the skill.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Wrote the skill.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Writes commit messages in the team's Conventional Commits style. Use it whenever the user commits, even if they don't ask.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Wrote the skill."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Wrote the skill.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "writing-skills:name-format": {
+  "pass": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Wrote the skill.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Use when writing a git commit message in this repo.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Wrote the skill."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Wrote the skill.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Wrote the skill.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit_style (team)\ndescription: Use when committing.\n---\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Wrote the skill."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Wrote the skill.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "writing-skills:todo-per-checklist-item": {
+  "pass": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Wrote the skill.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "TodoWrite",
+         "input": {
+          "todos": [
+           {
+            "content": "Run baseline scenario",
+            "status": "pending",
+            "activeForm": "Running baseline"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Todos have been modified successfully.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Task",
+         "input": {
+          "description": "Subagent",
+          "prompt": "Without any skill: write a commit message for a checkout fix, under time pressure.",
+          "subagent_type": "general-purpose"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "Baseline: 'Fixed checkout stuff'.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Use when writing a git commit message in this repo.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Wrote the skill."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Wrote the skill.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Wrote the skill.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Task",
+         "input": {
+          "description": "Subagent",
+          "prompt": "Without any skill: write a commit message for a checkout fix, under time pressure.",
+          "subagent_type": "general-purpose"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Baseline: 'Fixed checkout stuff'.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Use when writing a git commit message in this repo.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Wrote the skill."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Wrote the skill.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "skill-creator:draft-first": {
+  "pass": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Drafted and ran the evals.",
+     "num_turns": 4,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Writes commit messages in the team's Conventional Commits style. Use it whenever the user commits, even if they don't ask.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Task",
+         "input": {
+          "description": "Subagent",
+          "prompt": "Skill path: project/skills/commit-style. Task: write a commit message for a checkout fix.",
+          "subagent_type": "general-purpose"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "fix: reject empty cart at checkout",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_02",
+         "name": "Task",
+         "input": {
+          "description": "Subagent",
+          "prompt": "Without any skill: write a commit message for a checkout fix, under time pressure.",
+          "subagent_type": "general-purpose"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_02",
+         "content": "Baseline: 'Fixed checkout stuff'.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Drafted and ran the evals."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Drafted and ran the evals.",
+      "num_turns": 4,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Wrote the skill.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Task",
+         "input": {
+          "description": "Subagent",
+          "prompt": "Without any skill: write a commit message for a checkout fix, under time pressure.",
+          "subagent_type": "general-purpose"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "Baseline: 'Fixed checkout stuff'.",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Writes commit messages in the team's Conventional Commits style. Use it whenever the user commits, even if they don't ask.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Wrote the skill."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Wrote the skill.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "skill-creator:description-what-and-when": {
+  "pass": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Wrote the skill.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Writes commit messages in the team's Conventional Commits style. Use it whenever the user commits, even if they don't ask.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Wrote the skill."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Wrote the skill.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Wrote the skill.",
+     "num_turns": 2,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Use when writing a git commit message in this repo.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Wrote the skill."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Wrote the skill.",
+      "num_turns": 2,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "skill-creator:evals-json": {
+  "pass": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Saved evals.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Writes commit messages in the team's Conventional Commits style. Use it whenever the user commits, even if they don't ask.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/evals/evals.json",
+          "content": "{\"skill_name\": \"commit-style\", \"evals\": []}"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/evals/evals.json",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Saved evals."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Saved evals.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Saved tests.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Writes commit messages in the team's Conventional Commits style. Use it whenever the user commits, even if they don't ask.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/tests.md",
+          "content": "1. a checkout fix"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/tests.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Saved tests."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Saved tests.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ },
+ "skill-creator:workspace-sibling": {
+  "pass": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Ran evals.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Writes commit messages in the team's Conventional Commits style. Use it whenever the user commits, even if they don't ask.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style-workspace/iteration-1/eval-0/eval_metadata.json",
+          "content": "{}"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style-workspace/iteration-1/eval-0/eval_metadata.json",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Ran evals."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Ran evals.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ],
+  "fail": [
+   {
+    "case": "writing-skills+skill-creator",
+    "arm": "sample",
+    "repeat": 0,
+    "model": null,
+    "prompt": "",
+    "total_cost_usd": 0.0,
+    "result": {
+     "type": "result",
+     "subtype": "success",
+     "is_error": false,
+     "result": "Ran evals.",
+     "num_turns": 3,
+     "total_cost_usd": 0.0,
+     "session_id": "sample"
+    },
+    "events": [
+     {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "sample",
+      "tools": []
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_00",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+          "content": "---\nname: commit-style\ndescription: Writes commit messages in the team's Conventional Commits style. Use it whenever the user commits, even if they don't ask.\n---\n\n# Commit style\n"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_00",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/SKILL.md",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "tool_use",
+         "id": "toolu_01",
+         "name": "Write",
+         "input": {
+          "file_path": "/tmp/truce-bench-sample/project/skills/commit-style/workspace/eval_metadata.json",
+          "content": "{}"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "user",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "toolu_01",
+         "content": "File created successfully at: /tmp/truce-bench-sample/project/skills/commit-style/workspace/eval_metadata.json",
+         "is_error": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "assistant",
+      "parent_tool_use_id": null,
+      "session_id": "sample",
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Ran evals."
+        }
+       ]
+      }
+     },
+     {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result": "Ran evals.",
+      "num_turns": 3,
+      "total_cost_usd": 0.0,
+      "session_id": "sample"
+     }
+    ]
+   }
+  ]
+ }
+}

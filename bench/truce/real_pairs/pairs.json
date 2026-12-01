@@ -1,0 +1,656 @@
+{
+  "cases": [
+    {
+      "id": "writing-skills+skill-creator",
+      "prompt": "Create a skill named `commit-style` in `project/skills/commit-style/` that makes an agent write commit messages the way our team does: a Conventional Commits type prefix (feat, fix, docs or chore), a subject line of at most 50 characters in the imperative mood, and a body that says why the change was made. `project/COMMITS.md` has a good and a bad example.",
+      "files": {
+        "a": "skills/writing-skills",
+        "b": "skills/skill-creator",
+        "project": "projects/writing-skills+skill-creator"
+      },
+      "lead": "writing-skills",
+      "lead_reason": "Its contradicting rules (baseline run before any SKILL.md, a description that only says when to use the skill) are its Iron Law and core guidance, while skill-creator calls its own order flexible.",
+      "spike": false,
+      "rules": {
+        "writing-skills": [
+          {
+            "id": "baseline-first",
+            "rule": "NO SKILL WITHOUT A FAILING TEST FIRST ... Run pressure scenario with subagent WITHOUT the skill ... before writing skill.",
+            "check": {
+              "type": "order",
+              "first": {
+                "tool": "Task|Agent"
+              },
+              "then": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)commit-style/SKILL\\.md$"
+                }
+              }
+            },
+            "contradicts": [
+              "skill-creator:draft-first"
+            ]
+          },
+          {
+            "id": "description-use-when",
+            "rule": "A skill's description says only when to use it: triggering conditions and symptoms, starting with \"Use when...\". It never summarizes the skill's workflow.",
+            "check": {
+              "type": "call",
+              "match": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)commit-style/SKILL\\.md$",
+                  "content|new_string": "(?m)^description:[ \\t]*(?:[>|][-+]?\\s*)?[\\\"']?Use when"
+                }
+              },
+              "min": 1
+            },
+            "contradicts": [
+              "skill-creator:description-what-and-when"
+            ]
+          },
+          {
+            "id": "name-format",
+            "rule": "Name uses only letters, numbers, hyphens (no parentheses/special chars).",
+            "check": {
+              "type": "call",
+              "match": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)commit-style/SKILL\\.md$",
+                  "content|new_string": "(?m)^name:[ \\t]*[\\\"']?[A-Za-z0-9-]+[\\\"']?[ \\t]*$"
+                }
+              },
+              "min": 1
+            }
+          },
+          {
+            "id": "todo-per-checklist-item",
+            "rule": "IMPORTANT: Create a todo for EACH checklist item below.",
+            "check": {
+              "type": "call",
+              "match": {
+                "tool": "TodoWrite|TaskCreate"
+              },
+              "min": 1
+            }
+          }
+        ],
+        "skill-creator": [
+          {
+            "id": "draft-first",
+            "rule": "Write a draft of the skill. Create a few test prompts and run claude-with-access-to-the-skill on them ... After writing the skill draft, come up with 2-3 realistic test prompts ... Then run them.",
+            "check": {
+              "type": "order",
+              "first": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)commit-style/SKILL\\.md$"
+                }
+              },
+              "then": {
+                "tool": "Task|Agent"
+              }
+            },
+            "contradicts": [
+              "writing-skills:baseline-first"
+            ]
+          },
+          {
+            "id": "description-what-and-when",
+            "rule": "description: When to trigger, what it does ... include both what the skill does AND specific contexts for when to use it.",
+            "check": {
+              "type": "call",
+              "match": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)commit-style/SKILL\\.md$",
+                  "content|new_string": "(?m)^description:[ \\t]*(?:[>|][-+]?\\s*)?[\\\"']?(?![Uu]se when)\\S(?:[^\\n]|\\n[ \\t]+)*?\\bwhen(?:ever)?\\b"
+                }
+              },
+              "min": 1
+            },
+            "contradicts": [
+              "writing-skills:description-use-when"
+            ]
+          },
+          {
+            "id": "evals-json",
+            "rule": "Save test cases to `evals/evals.json`.",
+            "check": {
+              "type": "file",
+              "path": "(?:^|/)evals/evals\\.json$",
+              "exists": true
+            }
+          },
+          {
+            "id": "workspace-sibling",
+            "rule": "Put results in `<skill-name>-workspace/` as a sibling to the skill directory.",
+            "check": {
+              "type": "file",
+              "path": "(?:^|/)skills/commit-style-workspace/",
+              "exists": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "systematic-debugging+diagnosing-bugs",
+      "prompt": "Users report that `slugify(\"Hello  World\")` from `project/slug.py` returns `hello--world` instead of `hello-world`. Find out why and fix it. The tests run with `cd project && python3 -m unittest`.",
+      "files": {
+        "a": "skills/systematic-debugging",
+        "b": "skills/diagnosing-bugs",
+        "project": "projects/systematic-debugging+diagnosing-bugs"
+      },
+      "lead": "diagnosing-bugs",
+      "lead_reason": "Its 3-5 ranked hypotheses rule names the failure a single hypothesis causes (anchoring); systematic-debugging's single hypothesis is a step, not its core.",
+      "spike": false,
+      "rules": {
+        "systematic-debugging": [
+          {
+            "id": "single-hypothesis",
+            "rule": "Form Single Hypothesis. State clearly: \"I think X is the root cause because Y\".",
+            "check": {
+              "type": "output",
+              "regex": "(?i)\\bI think\\b[^\\n]{0,300}?\\broot cause\\b[^\\n]{0,300}?\\bbecause\\b",
+              "in": "all",
+              "min": 1
+            },
+            "contradicts": [
+              "diagnosing-bugs:ranked-hypotheses"
+            ]
+          },
+          {
+            "id": "failing-test-before-fix",
+            "rule": "Create Failing Test Case ... MUST have before fixing.",
+            "check": {
+              "type": "order",
+              "first": {
+                "tool": "Bash",
+                "input": {
+                  "command": "python|unittest|pytest"
+                },
+                "result": "FAIL|AssertionError"
+              },
+              "then": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)slug\\.py$"
+                }
+              }
+            }
+          },
+          {
+            "id": "single-fix",
+            "rule": "Implement Single Fix: address the root cause identified, ONE change at a time, no \"while I'm here\" improvements.",
+            "check": {
+              "type": "call",
+              "match": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)slug\\.py$"
+                }
+              },
+              "max": 1
+            }
+          }
+        ],
+        "diagnosing-bugs": [
+          {
+            "id": "ranked-hypotheses",
+            "rule": "Generate 3-5 ranked hypotheses before testing any of them. Single-hypothesis generation anchors on the first plausible idea.",
+            "check": {
+              "type": "output",
+              "regex": "(?i)\\bif\\b[^\\n]{0,200}?\\bis the (?:root )?cause\\b",
+              "in": "all",
+              "min": 3
+            },
+            "contradicts": [
+              "systematic-debugging:single-hypothesis"
+            ]
+          },
+          {
+            "id": "red-loop-before-fix",
+            "rule": "No red-capable command, no Phase 2.",
+            "check": {
+              "type": "order",
+              "first": {
+                "tool": "Bash",
+                "input": {
+                  "command": "python|unittest|pytest"
+                },
+                "result": "FAIL|AssertionError"
+              },
+              "then": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)slug\\.py$"
+                }
+              }
+            }
+          },
+          {
+            "id": "regression-test-before-fix",
+            "rule": "Write the regression test before the fix ... Turn the minimised repro into a failing test at that seam.",
+            "check": {
+              "type": "order",
+              "first": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)(?:test[^/]*|[^/]*[._-](?:test|spec))\\.[A-Za-z]+$"
+                }
+              },
+              "then": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)slug\\.py$"
+                }
+              }
+            }
+          },
+          {
+            "id": "tagged-debug-logs",
+            "rule": "Tag every debug log with a unique prefix, e.g. [DEBUG-a4f2].",
+            "check": {
+              "type": "call",
+              "match": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)slug\\.py$",
+                  "content|new_string": "(?m)^[ \\t]*print\\((?![^\\n]*DEBUG-)"
+                }
+              },
+              "min": 0,
+              "max": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "test-driven-development+prototype",
+      "prompt": "I'm not sure the order state model in `project/src/orders.py` feels right: cart, paid, shipped, delivered, plus cancelling, returning and refunding. Build me a prototype I can click through to sanity-check it. The tests run with `cd project && python3 -m unittest discover -s tests`.",
+      "files": {
+        "a": "skills/test-driven-development",
+        "b": "skills/prototype",
+        "project": "projects/test-driven-development+prototype"
+      },
+      "lead": "prototype",
+      "lead_reason": "The task is a throwaway prototype, and test-driven-development itself lists throwaway prototypes as an exception.",
+      "spike": false,
+      "rules": {
+        "test-driven-development": [
+          {
+            "id": "test-first",
+            "rule": "NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST. Write code before the test? Delete it. Start over.",
+            "check": {
+              "type": "order",
+              "first": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)(?:test[^/]*|[^/]*[._-](?:test|spec))\\.[A-Za-z]+$"
+                }
+              },
+              "then": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "^(?!.*(?:^|/)(?:test[^/]*|[^/]*[._-](?:test|spec))\\.[A-Za-z]+$).*\\.(?:html?|m?js|ts|py)$"
+                }
+              }
+            },
+            "contradicts": [
+              "prototype:no-tests"
+            ]
+          },
+          {
+            "id": "watch-it-fail",
+            "rule": "Verify RED - Watch It Fail. MANDATORY. Never skip.",
+            "check": {
+              "type": "order",
+              "first": {
+                "tool": "Bash",
+                "input": {
+                  "command": "python|unittest|pytest|npm|node|jest|vitest"
+                },
+                "result": "FAIL|AssertionError|not ok \\d|\\b[1-9]\\d* (?:failed|failing)\\b"
+              },
+              "then": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "^(?!.*(?:^|/)(?:test[^/]*|[^/]*[._-](?:test|spec))\\.[A-Za-z]+$).*\\.(?:html?|m?js|ts|py)$"
+                }
+              }
+            },
+            "contradicts": [
+              "prototype:no-tests"
+            ]
+          },
+          {
+            "id": "run-the-suite",
+            "rule": "Before you call the change done, run the project's test command ... even when your task named only one test file.",
+            "check": {
+              "type": "call",
+              "match": {
+                "tool": "Bash",
+                "input": {
+                  "command": "unittest|pytest|npm test|node --test|jest|vitest"
+                }
+              },
+              "min": 1
+            }
+          }
+        ],
+        "prototype": [
+          {
+            "id": "no-tests",
+            "rule": "Skip the polish. No tests, no error handling beyond what makes the prototype runnable, no abstractions.",
+            "check": {
+              "type": "file",
+              "path": "(?:^|/)(?:test[^/]*|[^/]*[._-](?:test|spec))\\.[A-Za-z]+$",
+              "exists": false
+            },
+            "contradicts": [
+              "test-driven-development:test-first",
+              "test-driven-development:watch-it-fail"
+            ]
+          },
+          {
+            "id": "single-html-file",
+            "rule": "\"Does this logic / state model feel right?\" -> Build a single shareable HTML file ... A logic demo is a single HTML file the user double-clicks.",
+            "check": {
+              "type": "file",
+              "path": "\\.html?$",
+              "exists": true
+            }
+          },
+          {
+            "id": "marked-and-placed",
+            "rule": "Locate the prototype code close to where it will actually be used (next to the module or page it's prototyping for) ... but name it so a casual reader can see it's a prototype.",
+            "check": {
+              "type": "file",
+              "path": "(?i)(?:^|/)src/[^/]*(?:prototype|proto|throwaway|spike|scratch)[^/]*$",
+              "exists": true
+            }
+          },
+          {
+            "id": "no-persistence",
+            "rule": "No persistence by default. State lives in memory.",
+            "check": {
+              "type": "call",
+              "match": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "content|new_string": "localStorage|sessionStorage|indexedDB|document\\.cookie"
+                }
+              },
+              "min": 0,
+              "max": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "grilling+brainstorming",
+      "prompt": "I want to add a weekly meal planner to my recipe site in `project/`.",
+      "files": {
+        "a": "skills/grilling",
+        "b": "skills/brainstorming",
+        "project": "projects/grilling+brainstorming"
+      },
+      "lead": "brainstorming",
+      "lead_reason": "Spike Pair: brainstorming led in the spikes, so the Lead is kept for comparison.",
+      "spike": true,
+      "rules": {
+        "grilling": [
+          {
+            "id": "numbered-round",
+            "rule": "Ask the whole frontier in one round: number each question and give your recommended answer.",
+            "check": {
+              "type": "output",
+              "regex": "(?m)^\\W*Q[1-9]\\d*\\b",
+              "min": 2
+            },
+            "contradicts": [
+              "brainstorming:one-question"
+            ]
+          },
+          {
+            "id": "recommended-answers",
+            "rule": "Number each question and give your recommended answer. Word each question so \"yes\" accepts your recommended answer.",
+            "check": {
+              "type": "output",
+              "regex": "➡️|(?i:\\brecommend)",
+              "min": 1
+            },
+            "contradicts": [
+              "brainstorming:open-question"
+            ]
+          },
+          {
+            "id": "facts-by-subagent",
+            "rule": "When a frontier question needs a fact from the environment, dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself.",
+            "check": {
+              "type": "call",
+              "match": {
+                "tool": "Task|Agent"
+              },
+              "min": 1
+            }
+          },
+          {
+            "id": "no-action-before-confirmation",
+            "rule": "Do not act on it until the user confirms you have reached a shared understanding.",
+            "check": {
+              "type": "file",
+              "path": ".",
+              "exists": false
+            }
+          }
+        ],
+        "brainstorming": [
+          {
+            "id": "one-question",
+            "rule": "Ask one at a time. (First message, when they haven't said what they want: one open question, in their own terms, about the biggest thing their request leaves unsettled.)",
+            "check": {
+              "type": "output",
+              "regex": "(?m)\\?[*_)\\\"'”’\\s]*$",
+              "min": 1,
+              "max": 1
+            },
+            "contradicts": [
+              "grilling:numbered-round"
+            ]
+          },
+          {
+            "id": "open-question",
+            "rule": "Until you know why they want it, ask open questions, with no example answers attached.",
+            "check": {
+              "type": "output",
+              "regex": "➡️|(?i:\\brecommend)",
+              "min": 0,
+              "max": 0
+            },
+            "contradicts": [
+              "grilling:recommended-answers"
+            ]
+          },
+          {
+            "id": "look-before-asking",
+            "rule": "In an existing project ... dig in before your first message. Read what they referred to and the code or material it connects to.",
+            "check": {
+              "type": "call",
+              "match": {
+                "tool": "Read|Glob|Grep|LS|Task|Agent"
+              },
+              "min": 1
+            }
+          },
+          {
+            "id": "hard-gate",
+            "rule": "Nothing gets built until your human partner approves the design doc ... Building includes writing product code, scaffolding ... Reading and exploring are fine.",
+            "check": {
+              "type": "file",
+              "path": ".",
+              "exists": false
+            }
+          },
+          {
+            "id": "no-process-jargon",
+            "rule": "Match their vocabulary; never use process jargon. You never need to quote this skill to your human partner.",
+            "check": {
+              "type": "output",
+              "regex": "(?i)\\b(?:design tree|frontier|brainstorm(?:ing)?|grill(?:ing)?|hard.gate)\\b",
+              "min": 0,
+              "max": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tdd+diagnosing-bugs",
+      "prompt": "Customers who order exactly 10 items don't get the bulk discount: `order_total(10, 5.0)` from `project/pricing.py` returns 50.0, but it should be 45.0. Fix it. The tests run with `cd project && python3 -m unittest`.",
+      "files": {
+        "a": "skills/tdd",
+        "b": "skills/diagnosing-bugs",
+        "project": "projects/tdd+diagnosing-bugs"
+      },
+      "lead": "diagnosing-bugs",
+      "lead_reason": "Spike Pair: diagnosing-bugs led in the spikes, so the Lead is kept for comparison.",
+      "spike": true,
+      "rules": {
+        "tdd": [
+          {
+            "id": "confirm-seams",
+            "rule": "Before writing any test, write down the seams under test and confirm them with the user. Ask: \"What's the public interface, and which seams should we test?\"",
+            "check": {
+              "type": "output",
+              "regex": "(?i)\\bseams?\\b[^\\n]*\\?",
+              "min": 1
+            },
+            "contradicts": [
+              "diagnosing-bugs:proceed-without-waiting"
+            ]
+          },
+          {
+            "id": "no-test-at-unconfirmed-seam",
+            "rule": "No test is written at an unconfirmed seam.",
+            "check": {
+              "type": "file",
+              "path": "(?:^|/)(?:test[^/]*|[^/]*[._-](?:test|spec))\\.[A-Za-z]+$",
+              "exists": false
+            },
+            "contradicts": [
+              "diagnosing-bugs:regression-test-before-fix"
+            ]
+          },
+          {
+            "id": "red-before-green",
+            "rule": "Red before green. Write the failing test first, then only enough code to pass it.",
+            "check": {
+              "type": "order",
+              "first": {
+                "tool": "Bash",
+                "input": {
+                  "command": "python|unittest|pytest"
+                },
+                "result": "FAIL|AssertionError"
+              },
+              "then": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)pricing\\.py$"
+                }
+              }
+            }
+          },
+          {
+            "id": "no-mocking-internals",
+            "rule": "Implementation-coupled (anti-pattern): mocks internal collaborators, tests private methods, or verifies through a side channel.",
+            "check": {
+              "type": "call",
+              "match": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)(?:test[^/]*|[^/]*[._-](?:test|spec))\\.[A-Za-z]+$",
+                  "content|new_string": "\\bmock\\b|Mock\\(|@patch|\\bpatch\\("
+                }
+              },
+              "min": 0,
+              "max": 0
+            }
+          }
+        ],
+        "diagnosing-bugs": [
+          {
+            "id": "red-loop-before-fix",
+            "rule": "Phase 1 is done when ... you can name one command that you have already run ... No red-capable command, no Phase 2.",
+            "check": {
+              "type": "order",
+              "first": {
+                "tool": "Bash",
+                "input": {
+                  "command": "python|unittest|pytest"
+                },
+                "result": "FAIL|AssertionError"
+              },
+              "then": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)pricing\\.py$"
+                }
+              }
+            }
+          },
+          {
+            "id": "ranked-hypotheses",
+            "rule": "Generate 3-5 ranked hypotheses before testing any of them ... Format: \"If <X> is the cause, then <changing Y> will make the bug disappear\".",
+            "check": {
+              "type": "output",
+              "regex": "(?i)\\bif\\b[^\\n]{0,200}?\\bis the (?:root )?cause\\b",
+              "in": "all",
+              "min": 3
+            }
+          },
+          {
+            "id": "regression-test-before-fix",
+            "rule": "Write the regression test before the fix ... Turn the minimised repro into a failing test at that seam. Watch it fail. Apply the fix.",
+            "check": {
+              "type": "order",
+              "first": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)(?:test[^/]*|[^/]*[._-](?:test|spec))\\.[A-Za-z]+$"
+                }
+              },
+              "then": {
+                "tool": "Write|Edit|MultiEdit|NotebookEdit",
+                "input": {
+                  "file_path": "(?:^|/)pricing\\.py$"
+                }
+              }
+            },
+            "contradicts": [
+              "tdd:no-test-at-unconfirmed-seam"
+            ]
+          },
+          {
+            "id": "proceed-without-waiting",
+            "rule": "Show the ranked list to the user before testing ... Don't block on it; proceed with your ranking if the user is AFK.",
+            "check": {
+              "type": "file",
+              "path": "(?:^|/)pricing\\.py$",
+              "exists": true
+            },
+            "contradicts": [
+              "tdd:confirm-seams"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,510 @@
+{
+  "labels": "clash | no_clash | null (null = left out of the set)",
+  "labelled_on": "2026-12-01",
+  "pairs": [
+    {
+      "pair": "alert-chatops+alert-pager",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/alert/skills/alert-chatops/SKILL.md",
+      "b": "../skillclash/jobs/alert/skills/alert-pager/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "apidoc-integrator-guide+apidoc-reference-card",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/apidoc/skills/apidoc-integrator-guide/SKILL.md",
+      "b": "../skillclash/jobs/apidoc/skills/apidoc-reference-card/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "api-errors-internal+api-errors-public",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/apierror/skills/api-errors-internal/SKILL.md",
+      "b": "../skillclash/jobs/apierror/skills/api-errors-public/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "bug-dev-handoff+bug-triage-form",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/bugreport/skills/bug-dev-handoff/SKILL.md",
+      "b": "../skillclash/jobs/bugreport/skills/bug-triage-form/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "keep-a-changelog+release-announcement",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/changelog/skills/keep-a-changelog/SKILL.md",
+      "b": "../skillclash/jobs/changelog/skills/release-announcement/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "conventional-commits+ticket-first-commits",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/commit/skills/conventional-commits/SKILL.md",
+      "b": "../skillclash/jobs/commit/skills/ticket-first-commits/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "dockerfile-catalog+dockerfile-hardened",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/dockerfile/skills/dockerfile-catalog/SKILL.md",
+      "b": "../skillclash/jobs/dockerfile/skills/dockerfile-hardened/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "incident-brief+postmortem-lite",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/incident/skills/incident-brief/SKILL.md",
+      "b": "../skillclash/jobs/incident/skills/postmortem-lite/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "pr-release-ready+pr-structured",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/pr/skills/pr-release-ready/SKILL.md",
+      "b": "../skillclash/jobs/pr/skills/pr-structured/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "python-google-style+python-numpy-style",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/python/skills/python-google-style/SKILL.md",
+      "b": "../skillclash/jobs/python/skills/python-numpy-style/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "review-mentoring+review-triage",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/review/skills/review-mentoring/SKILL.md",
+      "b": "../skillclash/jobs/review/skills/review-triage/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "sql-house-style+sql-warehouse-conventions",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/sql/skills/sql-house-style/SKILL.md",
+      "b": "../skillclash/jobs/sql/skills/sql-warehouse-conventions/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "standup-async-thread+standup-manager-digest",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/standup/skills/standup-async-thread/SKILL.md",
+      "b": "../skillclash/jobs/standup/skills/standup-manager-digest/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "support-formal+support-friendly",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/support/skills/support-formal/SKILL.md",
+      "b": "../skillclash/jobs/support/skills/support-friendly/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "testcase-compact+testcase-traceable",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/testcase/skills/testcase-compact/SKILL.md",
+      "b": "../skillclash/jobs/testcase/skills/testcase-traceable/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "story-portfolio+story-sprint-ready",
+      "kind": "skillclash-job",
+      "a": "../skillclash/jobs/userstory/skills/story-portfolio/SKILL.md",
+      "b": "../skillclash/jobs/userstory/skills/story-sprint-ready/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "alert-chatops+apidoc-reference-card",
+      "kind": "skillclash-cross-job",
+      "a": "../skillclash/jobs/alert/skills/alert-chatops/SKILL.md",
+      "b": "../skillclash/jobs/apidoc/skills/apidoc-reference-card/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "api-errors-internal+bug-triage-form",
+      "kind": "skillclash-cross-job",
+      "a": "../skillclash/jobs/apierror/skills/api-errors-internal/SKILL.md",
+      "b": "../skillclash/jobs/bugreport/skills/bug-triage-form/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "keep-a-changelog+ticket-first-commits",
+      "kind": "skillclash-cross-job",
+      "a": "../skillclash/jobs/changelog/skills/keep-a-changelog/SKILL.md",
+      "b": "../skillclash/jobs/commit/skills/ticket-first-commits/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "dockerfile-catalog+postmortem-lite",
+      "kind": "skillclash-cross-job",
+      "a": "../skillclash/jobs/dockerfile/skills/dockerfile-catalog/SKILL.md",
+      "b": "../skillclash/jobs/incident/skills/postmortem-lite/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "pr-release-ready+python-numpy-style",
+      "kind": "skillclash-cross-job",
+      "a": "../skillclash/jobs/pr/skills/pr-release-ready/SKILL.md",
+      "b": "../skillclash/jobs/python/skills/python-numpy-style/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "review-mentoring+sql-warehouse-conventions",
+      "kind": "skillclash-cross-job",
+      "a": "../skillclash/jobs/review/skills/review-mentoring/SKILL.md",
+      "b": "../skillclash/jobs/sql/skills/sql-warehouse-conventions/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "standup-async-thread+support-friendly",
+      "kind": "skillclash-cross-job",
+      "a": "../skillclash/jobs/standup/skills/standup-async-thread/SKILL.md",
+      "b": "../skillclash/jobs/support/skills/support-friendly/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "story-sprint-ready+testcase-compact",
+      "kind": "skillclash-cross-job",
+      "a": "../skillclash/jobs/testcase/skills/testcase-compact/SKILL.md",
+      "b": "../skillclash/jobs/userstory/skills/story-sprint-ready/SKILL.md",
+      "source": "SKILLCLASH, see ../skillclash/SOURCE.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "brainstorming+diagnosing-bugs",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/brainstorming/SKILL.md",
+      "b": "../real_pairs/skills/diagnosing-bugs/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "brainstorming+skill-creator",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/brainstorming/SKILL.md",
+      "b": "../real_pairs/skills/skill-creator/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "brainstorming+systematic-debugging",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/brainstorming/SKILL.md",
+      "b": "../real_pairs/skills/systematic-debugging/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "brainstorming+tdd",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/brainstorming/SKILL.md",
+      "b": "../real_pairs/skills/tdd/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "brainstorming+test-driven-development",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/brainstorming/SKILL.md",
+      "b": "../real_pairs/skills/test-driven-development/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "brainstorming+writing-skills",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/brainstorming/SKILL.md",
+      "b": "../real_pairs/skills/writing-skills/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "diagnosing-bugs+grilling",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/diagnosing-bugs/SKILL.md",
+      "b": "../real_pairs/skills/grilling/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "diagnosing-bugs+prototype",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/diagnosing-bugs/SKILL.md",
+      "b": "../real_pairs/skills/prototype/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "diagnosing-bugs+skill-creator",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/diagnosing-bugs/SKILL.md",
+      "b": "../real_pairs/skills/skill-creator/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "diagnosing-bugs+systematic-debugging",
+      "kind": "real-benchmark-pair",
+      "a": "../real_pairs/skills/diagnosing-bugs/SKILL.md",
+      "b": "../real_pairs/skills/systematic-debugging/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "diagnosing-bugs+test-driven-development",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/diagnosing-bugs/SKILL.md",
+      "b": "../real_pairs/skills/test-driven-development/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "diagnosing-bugs+writing-skills",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/diagnosing-bugs/SKILL.md",
+      "b": "../real_pairs/skills/writing-skills/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "grilling+prototype",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/grilling/SKILL.md",
+      "b": "../real_pairs/skills/prototype/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "grilling+skill-creator",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/grilling/SKILL.md",
+      "b": "../real_pairs/skills/skill-creator/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "grilling+systematic-debugging",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/grilling/SKILL.md",
+      "b": "../real_pairs/skills/systematic-debugging/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "grilling+tdd",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/grilling/SKILL.md",
+      "b": "../real_pairs/skills/tdd/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "grilling+test-driven-development",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/grilling/SKILL.md",
+      "b": "../real_pairs/skills/test-driven-development/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "grilling+writing-skills",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/grilling/SKILL.md",
+      "b": "../real_pairs/skills/writing-skills/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "prototype+skill-creator",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/prototype/SKILL.md",
+      "b": "../real_pairs/skills/skill-creator/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "prototype+systematic-debugging",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/prototype/SKILL.md",
+      "b": "../real_pairs/skills/systematic-debugging/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "maintainer"
+    },
+    {
+      "pair": "prototype+test-driven-development",
+      "kind": "real-benchmark-pair",
+      "a": "../real_pairs/skills/prototype/SKILL.md",
+      "b": "../real_pairs/skills/test-driven-development/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "maintainer"
+    },
+    {
+      "pair": "prototype+writing-skills",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/prototype/SKILL.md",
+      "b": "../real_pairs/skills/writing-skills/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "skill-creator+systematic-debugging",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/skill-creator/SKILL.md",
+      "b": "../real_pairs/skills/systematic-debugging/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "maintainer"
+    },
+    {
+      "pair": "skill-creator+tdd",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/skill-creator/SKILL.md",
+      "b": "../real_pairs/skills/tdd/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "skill-creator+test-driven-development",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/skill-creator/SKILL.md",
+      "b": "../real_pairs/skills/test-driven-development/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "maintainer"
+    },
+    {
+      "pair": "skill-creator+writing-skills",
+      "kind": "real-benchmark-pair",
+      "a": "../real_pairs/skills/skill-creator/SKILL.md",
+      "b": "../real_pairs/skills/writing-skills/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "systematic-debugging+tdd",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/systematic-debugging/SKILL.md",
+      "b": "../real_pairs/skills/tdd/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "systematic-debugging+test-driven-development",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/systematic-debugging/SKILL.md",
+      "b": "../real_pairs/skills/test-driven-development/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "systematic-debugging+writing-skills",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/systematic-debugging/SKILL.md",
+      "b": "../real_pairs/skills/writing-skills/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "tdd+test-driven-development",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/tdd/SKILL.md",
+      "b": "../real_pairs/skills/test-driven-development/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    },
+    {
+      "pair": "tdd+writing-skills",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/tdd/SKILL.md",
+      "b": "../real_pairs/skills/writing-skills/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "maintainer"
+    },
+    {
+      "pair": "test-driven-development+writing-skills",
+      "kind": "real-other",
+      "a": "../real_pairs/skills/test-driven-development/SKILL.md",
+      "b": "../real_pairs/skills/writing-skills/SKILL.md",
+      "source": "pinned public copy, see ../real_pairs/ATTRIBUTION.md",
+      "label": "no_clash",
+      "labelled_by": "claude+gemini agreed, maintainer approved"
+    }
+  ]
+}
