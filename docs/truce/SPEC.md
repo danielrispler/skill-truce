@@ -85,8 +85,8 @@ truce is a Claude Code plugin that watches which skills load in a session. The f
 
 ### Installing
 
-55. As a dsh user, I want truce listed in the dsh marketplace, so that I can find and install it.
-56. As a dsh user, I want truce not enabled automatically when I open a repo with dsh's settings, so that nothing spends my quota in the background without my opt-in.
+55. As a user, I want truce installable from its own marketplace (`/plugin marketplace add danielrispler/skill-truce`), so that I can install it without taking on anyone else's plugin set.
+56. As a user, I want truce to run only once I install it myself, so that nothing spends my quota in the background without my opt-in.
 57. As a user, I want truce to run without Node or extra packages, so that it works with the native Claude Code binary and a stock system Python.
 58. As a user, I want my Bridges, Allows and Verdicts kept across plugin updates, so that updating truce doesn't reset my decisions.
 59. As a user, I want ordinary file reads never to start truce's Python core (only reads of a file named `SKILL.md` do), so that watching `SKILL.md` reads doesn't slow my sessions.
@@ -105,7 +105,7 @@ truce is a Claude Code plugin that watches which skills load in a session. The f
 
 ### Shape
 
-- truce is a first-party plugin in the dsh marketplace: hooks, one command surface, and a small Python core. Docs live in a top-level docs area for truce and the benchmark in a top-level bench area for truce, so neither ships with the installed plugin.
+- truce is the one plugin in its own marketplace, `skill-truce`: hooks, one command surface, and a small Python core. Docs live in a top-level docs area for truce and the benchmark in a top-level bench area for truce, so neither ships with the installed plugin.
 - All runtime code is Python 3.9-compatible and standard library only (no 3.10+ syntax), because Claude Code is a native binary with no bundled Node, and `node` from version managers is often missing from the hook `PATH`.
 - **Platforms:** macOS, Linux and Windows. Every hook, and the `/truce` skill's core commands, run through `bash hooks/run.sh`, which is Git Bash on Windows (Claude Code's default hook shell there). The launcher starts `python3` on macOS and Linux; on Windows it tries `python3`, `python`, then `py -3`, skipping the Microsoft Store aliases under `WindowsApps`, and does nothing if none is found. OS differences live in one place in the core: file locks (`fcntl.flock`, or `msvcrt.locking` on Windows), and how child processes are started and killed (a new session and `killpg`, or a new process group with no console and `taskkill /T`). Windows can't hand a held lock to a child, so there the Detector slots are counted from live in-flight locks; a crashed Detector's slot frees when its in-flight lock expires. Text files and standard streams are UTF-8 on every OS. The managed root on Windows is `C:\Program Files\ClaudeCode`.
 - One Python core module holds all logic (skill resolution, hashing, Pair state, injection decisions, Detector and drafting calls). It is driven through one command-line entry with two kinds of command:
@@ -204,11 +204,12 @@ allowed with kept Bridge text ── /truce edit → approved ──► bridged
   4. The cap is 400 tokens, counted as characters ÷ 4. Over the cap, there is one "shorten" retry; if it's still over, the length is shown and the user decides. The shorten prompt is new, written in slice 1.
 - **Editing:** sends the current Bridge, its stored Lead, the two `SKILL.md` files and the user's instruction to an isolated edit call, then applies the same cap and approval. The edit prompt is new, written in slice 1. Its output must start with a line `Lead: <name>`, which the core reads and stores on approval, so an edit that flips the Lead (US50) updates the stored Lead too; an output without a valid Lead line is a failure.
 
-### dsh repo changes
+### Repo layout
 
-- **Marketplace:** truce gets a `.claude-plugin/plugin.json` named `truce` and is listed in the marketplace.
-- **Opt-out:** the marketplace generator gains an opt-out so truce is listed but not added to `enabledPlugins`. The marketplace sync test is updated to expect the opt-out, so the plugins folder, `marketplace.json` and `enabledPlugins` still have to match.
-- **Root docs:** dsh's `CLAUDE.md` and the root `CONTEXT.md` **Plugin** entry are updated to allow first-party plugins in `plugins/` alongside vendored ones. Vendored plugins keep their `REFERENCE.md`; first-party ones don't need one.
+- **Marketplace:** the root `.claude-plugin/marketplace.json` (`skill-truce`) lists one plugin, `truce`, with source `./plugins/truce`, so an install copies only the plugin and never the benchmark.
+- **Root files:** `README.md` and an MIT `LICENSE`. `plugins/truce/` carries its own short README and a copy of the LICENSE, which the plugin directory checks for in the plugin folder.
+- **CI:** `.github/workflows/truce.yml` runs the plugin tests on Linux, macOS and Windows, and the benchmark tests on Linux and macOS. `.gitattributes` keeps LF line endings, so Git Bash can run `hooks/run.sh` on Windows.
+- **History:** truce began in the dsh repo and was split out with its history on 2026-12-01. The v1 tickets stay closed there; new issues go here.
 
 ### Benchmark
 
@@ -267,7 +268,7 @@ allowed with kept Bridge text ── /truce edit → approved ──► bridged
 
 **Prompt quality is not unit-tested.** The Detector, Lead-proposal and Bridge prompts are measured by the benchmark and the held-out Detector set.
 
-**dsh repo checks.** The opt-out is covered by extending dsh's existing offline self-check (`node:assert`), which already checks that the plugins folder, `marketplace.json` and `enabledPlugins` match. This is the prior art for repo-level checks. There's no Python test prior art in dsh, so truce's tests use `unittest` from the standard library, in line with the no-dependency decision.
+**Repo checks.** While truce lived in dsh, dsh's offline self-check (`node:assert`) covered its marketplace listing and opt-out. Here CI runs the tests on three OSes. truce's tests use `unittest` from the standard library, in line with the no-dependency decision.
 
 ## Out of Scope
 
@@ -278,7 +279,7 @@ allowed with kept Bridge text ── /truce edit → approved ──► bridged
 - Skills found only in nested folders or `--add-dir` folders.
 - Running the Detector on cheaper models (a follow-up, measured by the benchmark).
 - A fallback for Bridges that fade over long sessions, unless the slice 1 multi-turn check shows one is needed.
-- Publishing outside the dsh marketplace, and making the benchmark a gate for v1 itself.
+- Making the benchmark a gate for v1 itself.
 - Running the benchmark on models other than the default (possible through `--model`, but not part of the launch numbers).
 
 ## Further Notes

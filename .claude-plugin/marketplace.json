@@ -1,0 +1,15 @@
+{
+  "name": "skill-truce",
+  "owner": {
+    "name": "Daniel Rispler",
+    "url": "https://github.com/danielrispler"
+  },
+  "description": "truce: settle contradictions between Claude Code skills without editing them",
+  "plugins": [
+    {
+      "name": "truce",
+      "source": "./plugins/truce",
+      "description": "Keeps skills active in the same session from silently overriding each other, by injecting a short user-approved Bridge for each Pair"
+    }
+  ]
+}
