@@ -37,7 +37,7 @@ Works from any state, including skills that are not loaded, a no-Clash Verdict, 
 1. Run `truce propose <a> <b>`. It prints JSON: `skills`, `lead`, `reason`, `stored_lead`. Non-zero: print the core's stderr line as the error and stop; do not guess a Lead.
 2. Show the proposed `lead` and its `reason`. When `stored_lead` is set, say it is the Pair's current Lead and offer it as the default. Ask: keep or flip. The answer is the confirmed Lead, one of `skills`.
 3. Run `truce draft <a> <b> --lead <confirmed>`. It prints JSON: `text`, `tokens`, `cap`, `over_cap`. Non-zero: print the error and stop. Show `text` exactly as returned. When `over_cap` is true, also show `tokens` against `cap` and say the draft is still over; never cut it.
-4. Ask: approve or cancel. Cancel: stop; nothing was stored. Approve: pipe the shown `text` unchanged to `truce approve <a> <b> --lead <confirmed>` on stdin (a heredoc with a quoted delimiter). It prints the Bridge file path; print `Bridge approved for <a> + <b>, Lead <confirmed>. File: <path>` (the file can be edited by hand).
+4. Ask: approve or cancel. Put the full `text`, exactly as returned, in a fenced block inside the approve question itself (use a fence longer than any fence inside `text`, so its example stays unchanged), not only in a message before it, which the interface can collapse: the user must see the Bridge they approve. Cancel: stop; nothing was stored. Approve: pipe the shown `text` unchanged to `truce approve <a> <b> --lead <confirmed>` on stdin (a heredoc with a quoted delimiter). It prints the Bridge file path; print `Bridge approved for <a> + <b>, Lead <confirmed>. File: <path>` (the file can be edited by hand).
 
 Done when the Pair is approved from the shown text, or the user cancelled or an error was printed.
 
@@ -47,7 +47,7 @@ Works on an approved Bridge, or an allowed Pair that kept its Bridge text (appro
 
 1. Run `truce edit <a> <b> --instruction "<words>"`. It prints JSON: `skills`, `lead`, `text`, `tokens`, `cap`, `over_cap`. Non-zero: print the core's stderr line as the error and stop; nothing was stored.
 2. Show `lead` and `text` exactly as returned. When `over_cap` is true, also show `tokens` against `cap` and say it is still over; never cut it.
-3. Ask: approve or cancel. Cancel: stop. Approve: pipe the shown `text` unchanged to `truce approve <a> <b> --lead <lead>` on stdin (a heredoc with a quoted delimiter), using the `lead` the edit reported. Print `Bridge approved for <a> + <b>, Lead <lead>. File: <path>`.
+3. Ask: approve or cancel. Put the full `text`, exactly as returned, in a fenced block inside the approve question itself (use a fence longer than any fence inside `text`, so its example stays unchanged), not only in a message before it, which the interface can collapse: the user must see the Bridge they approve. Cancel: stop. Approve: pipe the shown `text` unchanged to `truce approve <a> <b> --lead <lead>` on stdin (a heredoc with a quoted delimiter), using the `lead` the edit reported. Print `Bridge approved for <a> + <b>, Lead <lead>. File: <path>`.
 
 Done when the edit is approved from the shown text, or the user cancelled or an error was printed.
 
