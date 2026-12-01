@@ -684,7 +684,7 @@ CLASH means: following one skill's instructions would make the agent violate a c
 NOT a clash: the skills merely overlap in topic, complement each other, one delegates to or wraps the other, or they would practically never be active together.
 
 Answer with ONLY one line of JSON, no prose, no code fence:
-{"verdict":"CLASH" or "NO_CLASH","confidence":0.0-1.0,"reason":"<one line, max 15 words; if CLASH the single most important conflict, naming each skill by its name, never A or B>"}
+{"verdict":"CLASH" or "NO_CLASH","confidence":0.0-1.0,"reason":"<one line, max 25 words; if CLASH name the two conflicting instructions>"}
 
 ===== SKILL A: {A} =====
 {TA}

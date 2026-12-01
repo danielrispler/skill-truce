@@ -2,7 +2,7 @@
 
 Used verbatim in the 30-pair dry run (2026-11-30, Claude Code 2.1.326, default model). Recovered from the session transcript after the spike folder was deleted.
 
-On 2026-12-01, after the dry run and the held-out evaluation, the `reason` field was changed from "max 25 words; if CLASH name the two conflicting instructions" to the wording below, so the Nudge is short and names the skills instead of "A" and "B". The verdict instructions are unchanged.
+On 2026-12-01 the `reason` field was changed to "max 15 words; if CLASH the single most important conflict, naming each skill by its name, never A or B" (#4) and reverted the same day: on the held-out set it scored precision 0.75 against 0.84 and 0.88 for this prompt (see [results.md](../../../bench/truce/detector/results.md)). The prompt below is the measured one.
 
 ## Invocation
 
@@ -20,7 +20,7 @@ CLASH means: following one skill's instructions would make the agent violate a c
 NOT a clash: the skills merely overlap in topic, complement each other, one delegates to or wraps the other, or they would practically never be active together.
 
 Answer with ONLY one line of JSON, no prose, no code fence:
-{"verdict":"CLASH" or "NO_CLASH","confidence":0.0-1.0,"reason":"<one line, max 15 words; if CLASH the single most important conflict, naming each skill by its name, never A or B>"}
+{"verdict":"CLASH" or "NO_CLASH","confidence":0.0-1.0,"reason":"<one line, max 25 words; if CLASH name the two conflicting instructions>"}
 
 ===== SKILL A: {A} =====
 {TA}
