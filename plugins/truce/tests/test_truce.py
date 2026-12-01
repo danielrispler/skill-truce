@@ -958,8 +958,8 @@ class NudgeTest(unittest.TestCase):
         self.settle_clash()
         self.assertIsNone(self.f.load_nudge("alpha", session="s1"))
         msg = self.f.load_nudge("beta", session="s1")
-        self.assertIn("alpha", msg)
-        self.assertIn("beta", msg)
+        self.assertEqual(msg, "truce: alpha and beta clash: alpha asks first, beta builds first.\n"
+                              "Run /truce alpha beta to settle it, or /truce allow alpha beta to ignore it.")
         self.assertIsNone(self.f.load_nudge("alpha", session="s1"))
         self.assertIsNone(self.f.load_nudge("beta", session="s1"))
 
@@ -973,6 +973,16 @@ class NudgeTest(unittest.TestCase):
         self.f.wait_state("alpha", "beta", "clash")
         self.f.personal_skill("gamma")
         self.assertIsNotNone(self.f.load_nudge("gamma", session="s1"))
+
+    def test_a_clash_with_no_reason_still_nudges_with_the_command(self):
+        self.f.answer("CLASH", 0.9, "")
+        self.f.load("alpha", session="detect")
+        self.f.load("beta", session="detect")
+        self.f.wait_state("alpha", "beta", "clash")
+        self.f.load_nudge("alpha", session="s1")
+        self.assertEqual(self.f.load_nudge("beta", session="s1"),
+                         "truce: alpha and beta clash.\n"
+                         "Run /truce alpha beta to settle it, or /truce allow alpha beta to ignore it.")
 
     def test_no_nudge_under_ci_or_in_a_subagent_while_a_bridge_still_injects(self):
         self.settle_clash()
@@ -1043,7 +1053,7 @@ class StaleTest(unittest.TestCase):
         msg = self.f.load_nudge("beta", session="s1")
         self.assertIn("alpha", msg)
         self.assertIn("beta", msg)
-        self.assertIn("/truce", msg)
+        self.assertIn("Run /truce alpha beta to re-approve it.", msg)
         self.assertIsNone(self.f.load("beta", session="s1"))
         self.assertIsNone(self.f.load_nudge("alpha", session="s1"))
 

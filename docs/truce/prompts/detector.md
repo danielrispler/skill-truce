@@ -2,6 +2,8 @@
 
 Used verbatim in the 30-pair dry run (2026-11-30, Claude Code 2.1.326, default model). Recovered from the session transcript after the spike folder was deleted.
 
+On 2026-12-01, after the dry run and the held-out evaluation, the `reason` field was changed from "max 25 words; if CLASH name the two conflicting instructions" to the wording below, so the Nudge is short and names the skills instead of "A" and "B". The verdict instructions are unchanged.
+
 ## Invocation
 
 - Prompt sent on stdin. `{A}`/`{B}` are skill names; `{TA}`/`{TB}` are the full `SKILL.md` contents (frontmatter included, supporting files excluded).
@@ -18,7 +20,7 @@ CLASH means: following one skill's instructions would make the agent violate a c
 NOT a clash: the skills merely overlap in topic, complement each other, one delegates to or wraps the other, or they would practically never be active together.
 
 Answer with ONLY one line of JSON, no prose, no code fence:
-{"verdict":"CLASH" or "NO_CLASH","confidence":0.0-1.0,"reason":"<one line, max 25 words; if CLASH name the two conflicting instructions>"}
+{"verdict":"CLASH" or "NO_CLASH","confidence":0.0-1.0,"reason":"<one line, max 15 words; if CLASH the single most important conflict, naming each skill by its name, never A or B>"}
 
 ===== SKILL A: {A} =====
 {TA}

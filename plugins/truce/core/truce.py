@@ -677,7 +677,7 @@ CLASH means: following one skill's instructions would make the agent violate a c
 NOT a clash: the skills merely overlap in topic, complement each other, one delegates to or wraps the other, or they would practically never be active together.
 
 Answer with ONLY one line of JSON, no prose, no code fence:
-{"verdict":"CLASH" or "NO_CLASH","confidence":0.0-1.0,"reason":"<one line, max 25 words; if CLASH name the two conflicting instructions>"}
+{"verdict":"CLASH" or "NO_CLASH","confidence":0.0-1.0,"reason":"<one line, max 15 words; if CLASH the single most important conflict, naming each skill by its name, never A or B>"}
 
 ===== SKILL A: {A} =====
 {TA}
@@ -904,8 +904,9 @@ def _handle_active_pairs(st, session_id, agent_id, skills, compacted=False):
                 continue
             if rec["state"] == "clash":
                 if can_nudge and key not in session["nudged"]:
-                    nudges.append("truce: %s and %s may contradict each other (%s). Run /truce to settle it."
-                                  % (a, b, rec.get("reason") or "Clash"))
+                    reason = (rec.get("reason") or "").strip().rstrip(".")
+                    nudges.append("truce: %s and %s clash%s.\nRun /truce %s %s to settle it, or /truce allow %s %s "
+                                  "to ignore it." % (a, b, ": " + reason if reason else "", a, b, a, b))
                     session["nudged"].append(key)
                 continue
             if rec["state"] != "bridged":
@@ -914,7 +915,7 @@ def _handle_active_pairs(st, session_id, agent_id, skills, compacted=False):
                 stale_key = "stale:" + key  # Stale: not injected; Nudged once per session, even after an injection
                 if can_nudge and stale_key not in session["nudged"]:
                     nudges.append("truce: the Bridge for %s and %s is Stale, a skill changed since it was approved. "
-                                  "Run /truce to re-approve it." % (a, b))
+                                  "Run /truce %s %s to re-approve it." % (a, b, a, b))
                     session["nudged"].append(stale_key)
                 continue
             text = st.get_bridge(a, b)
