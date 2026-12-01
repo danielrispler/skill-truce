@@ -18,6 +18,8 @@ jobs:
         exclude:
           - os: ubuntu-latest  # setup-python has no 3.9 for Ubuntu 26.04; 3.9 is covered on macOS and Windows
             python: "3.9"
+          - os: macos-latest  # GitHub often can't assign two macOS runners; 3.x is covered on Ubuntu and Windows
+            python: "3.x"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
