@@ -4,6 +4,7 @@ Spends quota (one headless `claude -p` run), so it is skipped unless TRUCE_SMOKE
 
     TRUCE_SMOKE=1 python3 -m unittest discover -s plugins/truce/tests -p test_smoke.py
 """
+import hashlib
 import json
 import os
 import shutil
@@ -65,15 +66,17 @@ class SmokeTest(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp(prefix="truce-smoke-"))
         self.addCleanup(shutil.rmtree, tmp, True)
         proj, data = tmp / "proj", tmp / "data"
+        hashes = {}
         for name in ("truce-smoke-alpha", "truce-smoke-beta"):
             d = proj / ".claude" / "skills" / name
             d.mkdir(parents=True)
             (d / "SKILL.md").write_text(
                 "---\nname: %s\ndescription: Smoke-test fixture skill.\n---\nBe brief.\n" % name)
+            hashes[name] = hashlib.sha256((d / "SKILL.md").read_bytes()).hexdigest()
         (data / "pairs").mkdir(parents=True)
         (data / "pairs" / "truce-smoke-alpha+truce-smoke-beta.json").write_text(json.dumps({
             "skills": ["truce-smoke-alpha", "truce-smoke-beta"], "state": "clash", "verdict": "CLASH",
-            "confidence": 0.9, "reason": NUDGE_WORD, "verdict_hashes": None, "lead": None,
+            "confidence": 0.9, "reason": NUDGE_WORD, "verdict_hashes": hashes, "lead": None,
             "bridge_hashes": None, "updated": "2026-01-01T00:00:00Z"}))
 
         env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "TRUCE_INTERNAL", "CI")}
