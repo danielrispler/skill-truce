@@ -705,11 +705,25 @@ def detector_prompt(a, text_a, b, text_b):
     return fill(DETECTOR_PROMPT, {"A": a, "TA": text_a, "B": b, "TB": text_b})
 
 
+# "A"/"B" as the prompt's skill labels: "A requires", "B's", "skill A", "A:". A bare capital "A" ("A skill that…")
+# is left alone, so a reason is only ever made clearer, never wrong.
+_LABEL_VERBS = ("requires|required|says|said|wants|needs|mandates|forbids|demands|insists|expects|asks|uses|puts|"
+                "starts|ends|bars|blocks|gates|bans|allows|prefers|prescribes|tells|writes|builds|skips|limits")
+_LABEL = re.compile(r"(?<![\w'])(?:(?<=[Ss]kill )([AB])\b|([AB])(?='s\b|:|\s+(?:%s)\b))" % _LABEL_VERBS)
+
+
+def name_labels(reason, a, b):
+    """Replace the Detector's "A"/"B" skill labels in a reason with the skill names."""
+    names = {"A": a, "B": b}
+    out = _LABEL.sub(lambda m: names[m.group(1) or m.group(2)], reason)
+    return re.sub(r"\b[Ss]kill (%s|%s)\b" % (re.escape(a), re.escape(b)), r"\1", out)
+
+
 def ask_detector(a, text_a, b, text_b):
     """Run the Detector synchronously; return (state, verdict, confidence, reason). Raises ModelCallFailed."""
     ans = check_answer(run_claude(detector_prompt(a, text_a, b, text_b)), DETECTOR_SCHEMA)
     clash = ans["verdict"] == "CLASH" and ans["confidence"] >= CLASH_THRESHOLD
-    return ("clash" if clash else "no-clash"), ans["verdict"], ans["confidence"], clean_text(ans.get("reason") or "")
+    return ("clash" if clash else "no-clash"), ans["verdict"], ans["confidence"], name_labels(clean_text(ans.get("reason") or ""), a, b)
 
 
 def start_detector(st, a, path_a, b, path_b):

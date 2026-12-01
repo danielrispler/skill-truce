@@ -974,6 +974,15 @@ class NudgeTest(unittest.TestCase):
         self.f.personal_skill("gamma")
         self.assertIsNotNone(self.f.load_nudge("gamma", session="s1"))
 
+    def test_the_detectors_a_and_b_labels_become_skill_names_in_the_nudge(self):
+        self.f.answer("CLASH", 0.9, "A requires asking first; B's rule is to build first. A skill may differ.")
+        self.f.load("alpha", session="detect")
+        self.f.load("beta", session="detect")
+        self.f.wait_state("alpha", "beta", "clash")
+        self.f.load_nudge("alpha", session="s1")
+        self.assertIn("clash: alpha requires asking first; beta's rule is to build first. A skill may differ.\n",
+                      self.f.load_nudge("beta", session="s1"))
+
     def test_a_clash_with_no_reason_still_nudges_with_the_command(self):
         self.f.answer("CLASH", 0.9, "")
         self.f.load("alpha", session="detect")

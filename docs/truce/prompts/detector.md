@@ -2,7 +2,7 @@
 
 Used verbatim in the 30-pair dry run (2026-11-30, Claude Code 2.1.326, default model). Recovered from the session transcript after the spike folder was deleted.
 
-On 2026-12-01 the `reason` field was changed to "max 15 words; if CLASH the single most important conflict, naming each skill by its name, never A or B" (#4) and reverted the same day: on the held-out set it scored precision 0.75 against 0.84 and 0.88 for this prompt (see [results.md](../../../bench/truce/detector/results.md)). The prompt below is the measured one.
+On 2026-12-01 the `reason` field was changed to "max 15 words; if CLASH the single most important conflict, naming each skill by its name, never A or B" (#4) and reverted the same day: on the held-out set it scored precision 0.75 against 0.84 and 0.88 for this prompt (see [results.md](../../../bench/truce/detector/results.md)). The prompt below is the measured one. Instead, core replaces the "A"/"B" labels in a reason with the skill names when they are clearly used as labels ("A requires", "B's", "skill A"), after the answer is checked, so verdicts are unaffected.
 
 ## Invocation
 
