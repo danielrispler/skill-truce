@@ -10,7 +10,7 @@
 
 When two Claude Code skills with contradicting rules are active in the same session, one of them can silently win. truce is a Claude Code plugin that notices the first time two skills are active together and checks in the background whether they clash. If they do, it tells you in one line. Run `/truce <a> <b>` once to approve a short Bridge (which skill leads, how each contradiction resolves, one worked example). From then on truce injects the Bridge whenever that pair is active, in any repo. Neither skill's files are touched, so you keep getting upstream updates. If a skill changes, its Bridge goes stale and truce asks you to approve it again.
 
-<img alt="Recorded on a real marketplace install: conventional-commits and ticket-first-commits are both loaded and truce prints that they clash, with the /truce command to settle it; without a Bridge the agent drops the ticket from the subject line. /truce proposes conventional-commits as the Lead, drafts a Bridge and shows it in full, and the user approves it. In a new session the agent writes fix: [BILL-482] and says it used the Bridge." src="docs/truce/assets/demo.gif">
+<img alt="Recorded on a real marketplace install of truce 0.1.2: conventional-commits and ticket-first-commits are both loaded, and truce prints that they clash, naming the conflicting rules and the /truce command to settle it. Without a Bridge the agent picks an order on its own and explains it. /truce proposes conventional-commits as the Lead, drafts a Bridge and shows it in full, and the user approves it. In a new session the agent writes fix: [BILL-482] and says it followed the Bridge." src="docs/truce/assets/demo.gif">
 
 ## Install
 
