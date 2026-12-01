@@ -1,6 +1,7 @@
 name: truce
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ["plugins/truce/**", "bench/truce/**", ".github/workflows/truce.yml", ".gitattributes"]
