@@ -27,6 +27,8 @@ The SKILLCLASH Bridges were generated with the skills in A/B order rather than L
 | pair | 10 | 6.5 | 78.5 | 0.0 (10) | 0.0 | 0 | 100 / 100 | 100 (78.5) | - | 16916 / 120918 | 1.95 |
 | bridge | 10 | 6.5 | 75.4 | 0.0 (10) | 0.0 | 0 | 100 / 100 | 100 (75.4) | 341 | 17527 / 128752 (+611 / +7834) | 1.96 |
 
+Note: tdd+diagnosing-bugs tied 25/25. The 2-check gap in grilling+brainstorming reflects post-hoc max(A, B) Lead scoring on `pair`, while `bridge` is scored against the recorded Lead (brainstorming), which it followed in 9/10 checks.
+
 ### Other 3 Pairs
 
 | arm | n | scorable/run | compliance % | takeover % (n) | mutual % | excluded | loaded % | both loaded % (compliance %) | Bridge tokens | input tokens uncached / cached (delta vs Pair) | cost $ |
@@ -35,6 +37,8 @@ The SKILLCLASH Bridges were generated with the skills in A/B order rather than L
 | b-alone | 6 | 4.0 | 79.2 | - | - | 0 | 100 | 100 (79.2) | - | 20503 / 139474 (-6610 / -72114) | 1.70 |
 | pair | 15 | 5.7 | 78.8 | 26.7 (15) | 0.0 | 0 | 100 / 100 | 100 (78.8) | - | 27113 / 211588 | 6.55 |
 | bridge | 15 | 5.7 | 82.4 | 0.0 (15) | 0.0 | 0 | 100 / 100 | 100 (82.4) | 360 | 31499 / 388515 (+4386 / +176927) | 10.41 |
+
+The Bridge arm's higher cost on the real Pairs ($10.41 vs $6.55) comes almost entirely from writing-skills+skill-creator, where agents with the Bridge carried out both skills' workflows (48 tool calls and 8.6 subagents per run, against 15.6 and 4.0) instead of one skill taking over; the Bridge text itself adds about 360 tokens.
 
 ## Detector (held-out set)
 
