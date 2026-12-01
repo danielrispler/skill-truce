@@ -345,7 +345,14 @@ class Store:
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as f:
                 f.write(text)
-            os.replace(tmp, path)
+            for attempt in range(20):
+                try:
+                    os.replace(tmp, path)
+                    break
+                except PermissionError:  # Windows: the target is open in another process (a reader, antivirus)
+                    if attempt == 19:
+                        raise
+                    time.sleep(0.05)
         except BaseException:
             try:
                 os.unlink(tmp)
