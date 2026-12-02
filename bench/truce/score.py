@@ -89,23 +89,21 @@ def summarize_led(runs, jobs, lead_of):
 
 def summarize_leadless(runs, jobs):
     """Per job, keep the Lead that gives the higher pooled compliance (ties: A)."""
+    def passed(job_id, texts, lead):
+        return sum(p for text in texts for p, _ in run_score(jobs[job_id], text, lead).values())
+
     lead_of = {}
     for job_id in dict.fromkeys(j for j, _ in runs):
-        best = None
-        for lead in "AB":
-            got = sum(p for _, t in [(j, x) for j, x in runs if j == job_id]
-                      for p, _ in run_score(jobs[job_id], t, lead).values())
-            if best is None or got > best[0]:
-                best = (got, lead)
-        lead_of[job_id] = best[1]
+        texts = [t for j, t in runs if j == job_id]
+        lead_of[job_id] = max("AB", key=lambda lead: passed(job_id, texts, lead))  # max keeps the first on a tie
     return summarize_led(runs, jobs, lead_of)
 
 
 def summarize_alone(runs, jobs, letter):
+    from spec import score  # on sys.path once load_jobs has run
     passed = total = 0
     for job_id, text in runs:
         job = jobs[job_id]
-        from spec import score
         results = score(job, text)
         keys = [r.key for r in job.skills[letter].reqs]
         passed += sum(results["%s.%s" % (letter, k)] for k in keys)
@@ -140,8 +138,8 @@ def score_suite(suite_path, out):
     return arms
 
 
-def fmt(value):
-    return "-" if value is None else "%.1f" % value
+def fmt(value, digits=1):
+    return "-" if value is None else "%.*f" % (digits, value)
 
 
 def main(argv=None):
