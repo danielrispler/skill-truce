@@ -58,7 +58,7 @@ def generate(root, job_id, lead_letter, model):
     jobs = os.path.join(root, "jobs", job_id)
     with open(os.path.join(jobs, "job.json")) as f:
         job = json.load(f)
-    skills = [(job[l], os.path.join(jobs, "skills", job[l])) for l in "AB"]
+    skills = [(job[letter], os.path.join(jobs, "skills", job[letter])) for letter in "AB"]
     generate_pair(os.path.join(root, "bridges"), job_id, skills, job[lead_letter], lead_letter, model)
 
 
