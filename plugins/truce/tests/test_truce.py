@@ -922,6 +922,7 @@ class DetectorTest(unittest.TestCase):
         self.f.load("alpha")
         self.f.load("beta")
         self.f.wait(lambda: "detector alpha+beta" in self.f.error_lines()[-1], "the new error-log line")
+        self.f.wait(lambda: (self.f.data / "errors.log").stat().st_size <= 1024 * 1024, "the trim after the append")
         log = (self.f.data / "errors.log").read_bytes()
         self.assertLessEqual(len(log), 1024 * 1024)
         lines = self.f.error_lines()
@@ -1401,6 +1402,7 @@ class HousekeepingTest(unittest.TestCase):
         self.f.load("alpha")
         self.f.load("beta")
         self.f.wait(lambda: "detector alpha+beta" in self.f.error_lines()[-1], "the new error-log line")
+        self.f.wait(lambda: (self.f.data / "errors.log").stat().st_size <= 1024 * 1024, "the trim after the append")
         self.assertLessEqual((self.f.data / "errors.log").stat().st_size, 1024 * 1024)
 
     def test_session_state_older_than_7_days_is_pruned_when_a_hook_writes(self):
