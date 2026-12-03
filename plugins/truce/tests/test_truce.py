@@ -683,6 +683,7 @@ class TruceTest(unittest.TestCase):
         hooks = json.loads((CORE.parents[1] / "hooks" / "hooks.json").read_text())["hooks"]
         self.assertEqual(sorted(e["matcher"] for e in hooks["PreToolUse"]), ["Read", "Skill"])
         self.assertIn("UserPromptExpansion", hooks)
+        self.assertIn("UserPromptSubmit", hooks)
 
     def test_hooks_json_registers_subagent_start(self):
         hooks = json.loads((CORE.parents[1] / "hooks" / "hooks.json").read_text())["hooks"]
@@ -966,6 +967,30 @@ class NudgeTest(unittest.TestCase):
 
         self.f.load_nudge("alpha", session="s2")
         self.assertIsNotNone(self.f.load_nudge("beta", session="s2"))
+
+    def test_a_clash_nudge_also_asks_the_agent_to_repeat_it_once_per_session(self):
+        self.settle_clash()
+        self.assertIsNone(self.f.load("alpha", session="s1"))
+        self.assertEqual(self.f.load("beta", session="s1"),
+                         "Append this exact single line at the very end of your response, with no extra "
+                         "explanation, commentary, or tool calls:\n"
+                         "> \u26a0\ufe0f **truce:** `alpha` and `beta` clash \u2014 run `/truce alpha beta` "
+                         "to settle it.")
+        self.assertIsNone(self.f.load("beta", session="s1"))
+        self.assertIsNone(self.f.load("beta", session="s1-ci", CI="true"))
+
+    def test_a_verdict_that_lands_after_both_loads_nudges_at_the_next_user_message(self):
+        self.f.answer("CLASH", 0.9, "alpha asks first, beta builds first")
+        self.f.load("alpha", session="s1")
+        self.f.load("beta", session="s1")
+        self.f.wait_state("alpha", "beta", "clash")
+        p = self.f.run(["hook"], json.dumps({"session_id": "s1", "transcript_path": "/tmp/t.jsonl",
+                                             "cwd": str(self.f.cwd), "hook_event_name": "UserPromptSubmit",
+                                             "prompt": "go on"}))
+        out = json.loads(p.stdout)
+        self.assertIn("Run /truce alpha beta to settle it", out["systemMessage"])
+        self.assertEqual(out["hookSpecificOutput"]["hookEventName"], "UserPromptSubmit")
+        self.assertIn("`/truce alpha beta`", out["hookSpecificOutput"]["additionalContext"])
 
     def test_verdict_stored_after_the_triggering_load_nudges_at_the_next_load(self):
         self.f.answer("CLASH", 0.9)

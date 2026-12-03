@@ -28,6 +28,7 @@ When two Claude Code skills that disagree are active in the same session, one of
 - `/truce <a> <b>`: draft a Bridge for a pair, confirm which skill leads, and approve it.
 - `/truce edit <a> <b> <words>`: change an approved Bridge.
 - `/truce allow <a> <b>`: mark a pair as needing no Bridge.
+- `/truce help`: list these commands.
 
 ## Limitations
 

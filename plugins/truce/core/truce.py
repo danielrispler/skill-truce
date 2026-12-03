@@ -887,6 +887,11 @@ def lead_schema(a, b):
 # --- Hooks -------------------------------------------------------------------
 
 
+CLASH_ASK = ("Append this exact single line at the very end of your response, with no extra explanation, "
+             "commentary, or tool calls:\n> \u26a0\ufe0f **truce:** `%s` and `%s` clash \u2014 run `/truce %s %s` "
+             "to settle it.")
+
+
 def on_skill_load(event, resolved):
     """Record the skill, then handle every active Pair; return the Bridges to inject."""
     name, path = resolved
@@ -899,6 +904,11 @@ def on_subagent_start(event):
     if not skills or not event.get("agent_id"):
         return [], []
     return _record_and_handle(event, skills)
+
+
+def on_prompt(event):
+    """A Verdict can land after both skills loaded: re-handle every active Pair at each user message."""
+    return _record_and_handle(event, {})
 
 
 def on_compact(event):
@@ -924,10 +934,12 @@ def _handle_active_pairs(st, session_id, agent_id, skills, compacted=False):
     can_nudge = not os.environ.get("CI") and not agent_id and not compacted
 
     def nudge(key, message):
-        """Each Nudge is shown at most once per session."""
+        """Each Nudge is shown at most once per session; return whether it was shown."""
         if can_nudge and key not in session["nudged"]:
             nudges.append(message)
             session["nudged"].append(key)
+            return True
+        return False
 
     for i, a in enumerate(active):
         for b in active[i + 1:]:
@@ -946,8 +958,10 @@ def _handle_active_pairs(st, session_id, agent_id, skills, compacted=False):
                 start_detector(st, a, session["skills"][a], b, session["skills"][b])
             elif state == "clash":
                 reason = (rec.get("reason") or "").strip().rstrip(".")
-                nudge(key, "truce: %s and %s clash%s.\nRun /truce %s %s to settle it, or /truce allow %s %s "
-                           "to ignore it." % (a, b, ": " + reason if reason else "", a, b, a, b))
+                if nudge(key, "truce: %s and %s clash%s.\nRun /truce %s %s to settle it, or /truce allow %s %s "
+                              "to ignore it." % (a, b, ": " + reason if reason else "", a, b, a, b)):
+                    # The systemMessage is easy to miss and the agent never sees it: have the agent repeat it.
+                    bridges.append(CLASH_ASK % (a, b, a, b))
             elif state == "bridged" and rec.get("bridge_hashes") != current:
                 # Stale: not injected; Nudged once per session, even after an injection
                 nudge("stale:" + key, "truce: the Bridge for %s and %s is Stale, a skill changed since it was "
@@ -978,6 +992,8 @@ def cmd_hook(_args):
         return 0
     if event.get("hook_event_name") == "SubagentStart":
         bridges, nudges = on_subagent_start(event)
+    elif event.get("hook_event_name") == "UserPromptSubmit":
+        bridges, nudges = on_prompt(event)
     elif event.get("hook_event_name") == "SessionStart":
         bridges, nudges = on_compact(event) if event.get("source") == "compact" else ([], [])
     else:

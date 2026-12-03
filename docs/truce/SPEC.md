@@ -10,7 +10,7 @@ This is not hypothetical. In our spikes on my own skills, grilling took over bra
 
 ## Solution
 
-truce is a Claude Code plugin that watches which skills load in a session. The first time a new Pair is active together, a background Detector checks whether it is a Clash. If it is, I get a one-line Nudge (shown to me, not to Claude). When I run `/truce`, truce drafts a short Bridge for the Pair in an isolated model call: who Leads, how each contradiction resolves, and one worked example. I confirm the Lead, approve the text, and from then on the Bridge is injected into context whenever that Pair is active, in any repo, without touching either skill. If a skill changes, its Bridges go Stale and I'm nudged to re-approve. If a Pair doesn't need a Bridge, `/truce allow` silences it for good.
+truce is a Claude Code plugin that watches which skills load in a session. The first time a new Pair is active together, a background Detector checks whether it is a Clash. If it is, I get a one-line Nudge, and Claude is asked to repeat it as the last line of its reply. When I run `/truce`, truce drafts a short Bridge for the Pair in an isolated model call: who Leads, how each contradiction resolves, and one worked example. I confirm the Lead, approve the text, and from then on the Bridge is injected into context whenever that Pair is active, in any repo, without touching either skill. If a skill changes, its Bridges go Stale and I'm nudged to re-approve. If a Pair doesn't need a Bridge, `/truce allow` silences it for good.
 
 ## User Stories
 
@@ -34,12 +34,12 @@ truce is a Claude Code plugin that watches which skills load in a session. The f
 ### Being told
 
 15. As a user, I want a one-line Nudge when an unsettled Clash is active, so that I know a Takeover may be happening.
-16. As a user, I want the Nudge shown to me but never to Claude, so that it doesn't change Claude's behaviour.
+16. As a user, I want a Clash Nudge repeated as the last line of Claude's reply, and nothing more, so that I notice it without Claude acting on it.
 17. As a user, I want at most one Nudge per Pair per session, so that I'm not spammed while working.
 18. As a user, I want the Nudge to come back in later sessions until I settle the Pair, so that I don't lose track of it.
 19. As a user, I want no Nudges in CI or from inside subagents, so that they only appear where I'm working.
 20. As a user, I want a Nudge when one of my Bridges goes Stale, so that a Bridge never stops working without me knowing.
-21. As a user, I want a Clash the Detector finds after the triggering load to Nudge me at the next skill load in the same session, or the next time the Pair is active in a later session, so that late Verdicts are never lost and never interrupt mid-turn.
+21. As a user, I want a Clash the Detector finds after the triggering load to Nudge me at my next message or the next skill load in the same session, or the next time the Pair is active in a later session, so that late Verdicts are never lost and never interrupt mid-turn.
 
 ### Resolving a Clash
 
@@ -119,17 +119,18 @@ truce is a Claude Code plugin that watches which skills load in a session. The f
 | `PreToolUse` on `Skill` | Claude loads a skill | record the skill; handle every active Pair (below) |
 | `PreToolUse` on `Read` | only for a `SKILL.md` inside a known skill root | same as above |
 | `UserPromptExpansion` | the user types a slash command that resolves to a skill's `SKILL.md` (other commands are ignored) | same as above |
+| `UserPromptSubmit` | the user sends a message | record nothing new, handle every active Pair |
 | `SubagentStart` | a subagent starts | resolve the agent definition named by `agent_type` (below), record its preloaded skills for that subagent, handle every active Pair |
 | `SessionStart` with `source: compact` | after compaction | for each Pair active in this session, re-check its current state and hashes and inject its Bridge only if it is still approved and not Stale; no Nudges here |
 
-- **Handling active Pairs:** on every load, truce re-reads the current hashes of this session's active skills and goes through every active Pair, not only the ones the new skill forms, so a Verdict that arrived after the triggering load, or a skill edited mid-session, is acted on at the next load. Each Pair is then handled by its current state, subject to the once-per-session rules:
+- **Handling active Pairs:** on every load, truce re-reads the current hashes of this session's active skills and goes through every active Pair, not only the ones the new skill forms, so a Verdict that arrived after the triggering load, or a skill edited mid-session, is acted on at the next load or user message. Each Pair is then handled by its current state, subject to the once-per-session rules:
   - bridged and not Stale: inject the Bridge, if not yet injected this session;
   - bridged and Stale, or an unsettled Clash: Nudge, if not yet nudged this session;
   - no Verdict yet: start the Detector;
   - allowed, or a current no-Clash Verdict: nothing.
 - A Bridge already injected stays in context even if it goes Stale later in the session; truce can't take it back.
 - **Agent definitions:** the agent roots mirror the skill roots (personal, project, and installed plugin agent folders, with `plugin:` in front of plugin agents). Preloaded skills come from the definition's `skills:` frontmatter field and resolve like any other skill. Built-in agents (`general-purpose`, `Explore`, `Plan`, …) have no definition file, so nothing happens.
-- Bridges go through `additionalContext`. Nudges go through `systemMessage`, which the spike verified reaches the user and not Claude.
+- Bridges go through `additionalContext`. Nudges go through `systemMessage`, which the spike verified reaches the user and not Claude. A Clash Nudge also adds a line to `additionalContext` asking Claude to end its reply with a one-line warning, because the `systemMessage` alone was easy to miss.
 - Nudges are not emitted when `CI` is set or when the event carries an `agent_id` (inside a subagent). Bridges are still injected there.
 - Hooks never block, deny or rewrite a tool call (ADR 0001).
 - Every hook first exits immediately when `TRUCE_INTERNAL=1` is set, so truce's own model calls can never trigger truce.
@@ -189,7 +190,7 @@ allowed with kept Bridge text ── /truce edit → approved ──► bridged
   - a timeout of 120 seconds per call;
   - at most 2 Detector processes running at once across all sessions. A Pair that finds both slots taken is skipped without an error-log line, stays `unseen`, and is tried again at a later load;
   - an in-flight lock per Pair that expires after the timeout, so a crashed check can't block a Pair forever.
-- It is skipped when `CI` is set. A Clash found after the triggering load Nudges at the next skill load in that session (see Handling active Pairs), or the next time the Pair is active.
+- It is skipped when `CI` is set. A Clash found after the triggering load Nudges at the next user message or skill load in that session (see Handling active Pairs), or the next time the Pair is active.
 - The `claude` command it calls is configurable, so tests can replace it with a stub. If the command can't be found, that is a failure whose error-log line says so.
 - **Privacy:** the full text of both `SKILL.md` files is sent to the same model provider as the session. A skill's text is treated as untrusted data. The Detector has no tools, and any Bridge drafted from it is shown to the user before it is ever injected. Control and terminal-escape characters are stripped from the Detector's reason before it is shown anywhere.
 

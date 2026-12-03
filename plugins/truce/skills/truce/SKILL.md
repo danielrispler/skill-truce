@@ -1,6 +1,6 @@
 ---
 name: truce
-description: Settle contradictions between skills. `/truce` lists what needs a decision; `/truce <a> <b>` drafts and approves a Bridge; `/truce edit <a> <b> <words>` changes an approved Bridge; `/truce allow <a> <b>` marks a Pair as needing no Bridge.
+description: Settle contradictions between skills. `/truce` lists what needs a decision; `/truce <a> <b>` drafts and approves a Bridge; `/truce edit <a> <b> <words>` changes an approved Bridge; `/truce allow <a> <b>` marks a Pair as needing no Bridge; `/truce help` lists these forms.
 disable-model-invocation: true
 ---
 
@@ -51,6 +51,16 @@ Works on an approved Bridge, or an allowed Pair that kept its Bridge text (appro
 
 Done when the edit is approved from the shown text, or the user cancelled or an error was printed.
 
+## `help`
+
+Print the forms, one per line, with nothing before them:
+
+- `/truce`: list Pairs waiting for a decision, and Stale Bridges.
+- `/truce <a> <b>`: draft a Bridge, confirm which skill leads, and approve it.
+- `/truce edit <a> <b> <words>`: change an approved Bridge.
+- `/truce allow <a> <b>`: mark a Pair as needing no Bridge.
+- `/truce help`: show this list.
+
 ## Any other arguments
 
-Print that the form is not available yet, with the forms above.
+Print that the form is not available yet, then the list from `help`.
