@@ -279,7 +279,7 @@ allowed with kept Bridge text ── /truce edit → approved ──► bridged
 - N-way Bridges for exact skill sets (ADR 0002).
 - Merged skill files, rewriting or redirecting skill loads (`updatedInput`), editing any `SKILL.md` (ADR 0001).
 - Auto-routing (deciding which skills a task needs).
-- A global Lead ranking, per-project overrides of Bridges or Allows, and a total cap on injected Bridge tokens.
+- A global Lead ranking, per-repo Allows (Repo Bridges exist, see ADR 0003), and a total cap on injected Bridge tokens.
 - Skills found only in nested folders or `--add-dir` folders.
 - Running the Detector on cheaper models (a follow-up, measured by the benchmark).
 - A fallback for Bridges that fade over long sessions, unless the slice 1 multi-turn check shows one is needed.

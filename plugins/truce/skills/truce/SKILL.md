@@ -13,7 +13,7 @@ Arguments: `$ARGUMENTS`
 ## No arguments: review
 
 1. Run `truce status`. It prints JSON: `pending` (Clashes, each `skills` and `reason`), `stale` (Bridges whose skill changed, each `skills` and `lead`), `missing_bridges` (bridged Pairs whose Bridge file is missing or empty, each `skills` and `path`), `corrupt` (paths of unreadable records truce moved aside), `unreadable` (paths of unreadable Repo Bridge records, left in place), `unavailable`, `bridges`, `allows`, `bridge_files` (each approved Bridge whose skills are available here: `skills`, `path`, `tokens`, `over_cap`, `scope`). `stale`, `missing_bridges` and `bridge_files` entries carry `scope`: `repo` for a Repo Bridge, `global` otherwise.
-2. Print each `pending` Pair as `<a> + <b>: <reason>`, then each `stale` Pair as `<a> + <b>: Stale, a skill changed since approval`, then each `missing_bridges` Pair as `<a> + <b>: Bridge file missing or empty at <path>, nothing is injected; run /truce <a> <b> to redraft it`.
+2. Print each `pending` Pair as `<a> + <b>: <reason>`, then each `stale` Pair as `<a> + <b>: Stale, a skill changed since approval`, then each `missing_bridges` Pair as `<a> + <b>: Bridge file missing or empty at <path>, nothing is injected; run /truce <a> <b> to redraft it`. On a `stale` or `missing_bridges` line whose `scope` is `repo`, put ` (repo)` right after `<a> + <b>`.
 3. For each `corrupt` path print `Unreadable record moved aside: <path>. The Pair will be checked again; delete the file to clear this notice.`
    For each `unreadable` path print `Unreadable Repo Bridge record: <path>. The global record applies here until you fix or delete it.`
 4. When `unavailable` is above 0, print `N Pairs use skills not available here`.
@@ -48,7 +48,7 @@ Works on the Bridge in effect here (a Repo Bridge if this repo has one), or an a
 
 1. Run `truce edit <a> <b> --instruction "<words>"`. It prints JSON: `skills`, `lead`, `text`, `tokens`, `cap`, `over_cap`, `scope`. Non-zero: print the core's stderr line as the error and stop; nothing was stored.
 2. Show `lead` and `text` exactly as returned. When `over_cap` is true, also show `tokens` against `cap` and say it is still over; never cut it.
-3. Ask: approve or cancel. Put the full `text`, exactly as returned, in a fenced block inside the approve question itself (use a fence longer than any fence inside `text`, so its example stays unchanged), not only in a message before it, which the interface can collapse: the user must see the Bridge they approve. Cancel: stop. Approve: pipe the shown `text` unchanged to `truce approve <a> <b> --lead <lead> --scope <scope>` on stdin (a heredoc with a quoted delimiter), using the `lead` and `scope` the edit reported. Print `Bridge approved for <a> + <b>, Lead <lead>. File: <path>`.
+3. Ask: approve or cancel. Put the full `text`, exactly as returned, in a fenced block inside the approve question itself (use a fence longer than any fence inside `text`, so its example stays unchanged), not only in a message before it, which the interface can collapse: the user must see the Bridge they approve. Cancel: stop. Approve: pipe the shown `text` unchanged to `truce approve <a> <b> --lead <lead> --scope <scope>` on stdin (a heredoc with a quoted delimiter), using the `lead` and `scope` the edit reported. Print `Bridge approved for <a> + <b>, Lead <lead>. File: <path>`, adding ` (this repo only)` when `scope` is `repo`.
 
 Done when the edit is approved from the shown text, or the user cancelled or an error was printed.
 
