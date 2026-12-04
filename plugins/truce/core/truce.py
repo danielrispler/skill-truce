@@ -366,9 +366,9 @@ def pair_key(a, b, portable=False):
 
 
 class Store:
-    """All persistent state, under ${CLAUDE_PLUGIN_DATA}; or, with home set, a repo's Repo Bridges under
-    `<repo root>/.claude/truce`, which keeps only Pair records and Bridge files. A repo store is used under its
-    home's lock and never moves or deletes a repo file: an unreadable record is left in place, counted as absent
+    """All persistent state, under ${CLAUDE_PLUGIN_DATA}; or, with repo_root set, a repo's Repo Bridges under
+    `<repo root>/.claude/truce`, which keeps only Pair records and Bridge files. A repo store is used under the
+    global store's lock and never moves or deletes a repo file: an unreadable record is left in place, counted as absent
     and listed in `unreadable` (the working tree is the user's, and the file may be mid-merge). A repo comes from
     whoever wrote it, so a repo path that resolves outside the repo (a symlink) is never read or written."""
 
@@ -376,20 +376,20 @@ class Store:
     SESSION_TTL = 7 * 24 * 3600  # sessions not updated for this long are pruned
     ERROR_LOG_CAP = 1024 * 1024
 
-    def __init__(self, data_dir, home=None):
+    def __init__(self, data_dir, repo_root=None):
         self.dir = data_dir
-        self.home = home or self
-        self.portable = home is not None  # a repo's files are shared across OSes
-        self.unreadable = []  # repo store only: unreadable records left in place
+        self.repo_root = repo_root  # set for a repo store only
+        self.is_repo = repo_root is not None  # a repo's files are shared across OSes and come from its authors
+        self.unreadable = []  # unreadable records a repo store left in place
 
     def _path(self, *parts):
         return os.path.join(self.dir, *parts)
 
     def _escapes(self, path):
-        """Repo store only: whether path resolves outside the repo root (the folder holding `.claude`)."""
-        if self.home is self:
+        """Whether path, in a repo store, resolves outside the repo root."""
+        if not self.is_repo:
             return False
-        root = os.path.realpath(os.path.dirname(os.path.dirname(self.dir)))
+        root = os.path.realpath(self.repo_root)
         return not os.path.realpath(path).startswith(root + os.sep)
 
     @contextlib.contextmanager
@@ -437,10 +437,10 @@ class Store:
     # Pair records: one JSON file per Pair, the Bridge as Markdown beside it.
 
     def record_path(self, a, b):
-        return self._path("pairs", pair_key(a, b, self.portable) + ".json")
+        return self._path("pairs", pair_key(a, b, self.is_repo) + ".json")
 
     def bridge_path(self, a, b):
-        return self._path("pairs", pair_key(a, b, self.portable) + ".md")
+        return self._path("pairs", pair_key(a, b, self.is_repo) + ".md")
 
     def get_record(self, a, b):
         """The Pair's record, or None if there is none. A record that can't be parsed is moved
@@ -456,23 +456,23 @@ class Store:
 
     def _load_record(self, path):
         if self._escapes(path):
-            return self._quarantine(path, "resolves outside the repo") if os.path.exists(path) else None
+            return self._reject(path, "resolves outside the repo") if os.path.exists(path) else None
         try:
             rec = self._read_json(path)
         except (ValueError, UnicodeDecodeError) as e:
-            return self._quarantine(path, "not JSON (%s)" % e)
+            return self._reject(path, "not JSON (%s)" % e)
         if rec is None:
             return None
         skills = rec.get("skills") if isinstance(rec, dict) else None
         if not (isinstance(skills, list) and len(skills) == 2 and all(isinstance(n, str) for n in skills)
-                and os.path.basename(path) == pair_key(*skills, portable=self.portable) + ".json" and rec.get("state") in self.STATES):
-            return self._quarantine(path, "not a Pair record")
+                and os.path.basename(path) == pair_key(*skills, portable=self.is_repo) + ".json" and rec.get("state") in self.STATES):
+            return self._reject(path, "not a Pair record")
         return rec
 
-    def _quarantine(self, path, why):
-        """Move a corrupt file into the corrupt folder (never overwriting one there) and log it; in a repo store,
-        only note it in unreadable."""
-        if self.home is not self:
+    def _reject(self, path, why):
+        """A record that can't be used counts as absent (returns None): a repo store leaves it in place and lists
+        it in unreadable; the global store moves it into the corrupt folder (never overwriting one there) and logs it."""
+        if self.is_repo:
             self.unreadable.append(path)
             return None
         os.makedirs(self._path("corrupt"), exist_ok=True)
@@ -644,12 +644,12 @@ def store():
     return Store(data)
 
 
-def repo_store(st, cwd):
+def repo_store(cwd):
     """The Repo Bridge store of the git repo the session started in, or None outside a git repo."""
     root = project_dirs(project_start(cwd))[-1]
     if not os.path.exists(os.path.join(root, ".git")):
         return None
-    return Store(os.path.join(root, ".claude", "truce"), home=st)
+    return Store(os.path.join(root, ".claude", "truce"), repo_root=root)
 
 
 def effective(st, repo, a, b):
@@ -1008,7 +1008,7 @@ def on_compact(event):
 def _record_and_handle(event, skills, compacted=False):
     session_id, agent_id = event.get("session_id") or "", event.get("agent_id")
     st = store()
-    repo = repo_store(st, event.get("cwd") or os.getcwd())
+    repo = repo_store(event.get("cwd") or os.getcwd())
     with st.lock():
         return _handle_active_pairs(st, repo, session_id, agent_id, skills, compacted)
 
@@ -1160,7 +1160,7 @@ def cmd_propose(args):
         return _draft_failed("lead proposal %s+%s" % (a, b), e)
     st = store()
     with st.lock():  # get_record may move a corrupt record aside
-        rec, _, scope = effective(st, repo_store(st, os.getcwd()), a, b)
+        rec, _, scope = effective(st, repo_store(os.getcwd()), a, b)
     bridged = bool(rec) and rec.get("state") == "bridged"
     return print_json({"skills": [a, b], "lead": ans["lead"], "reason": clean_text(ans["reason"]).strip(),
                        "stored_lead": rec.get("lead") if bridged else None, "stored_scope": scope if bridged else None})
@@ -1197,7 +1197,7 @@ def cmd_edit(args):
     a, b = sorted(resolved)
     st = store()
     with st.lock():  # get_record may move a corrupt record aside
-        rec, holder, scope = effective(st, repo_store(st, os.getcwd()), a, b)
+        rec, holder, scope = effective(st, repo_store(os.getcwd()), a, b)
         bridge = holder.get_bridge(a, b)
     if not rec or rec.get("state") not in ("bridged", "allowed") or not (bridge and bridge.strip()):
         print("truce: no Bridge yet, run `/truce %s %s`" % (a, b), file=sys.stderr)
@@ -1253,7 +1253,7 @@ def cmd_approve(args):
     st = store()
     target = st
     if args[4:] == ["--scope", "repo"]:
-        target = repo_store(st, os.getcwd())
+        target = repo_store(os.getcwd())
         if target is None:
             print("truce: not in a git repo, so there is no repo to keep a Repo Bridge in", file=sys.stderr)
             return 1
@@ -1280,7 +1280,7 @@ def cmd_show(args):
     a, b = sorted((resolve_skill(n, cwd) or (n,))[0] for n in args)  # an unresolved name counts as typed
     st = store()
     with st.lock():
-        rec, holder, scope = effective(st, repo_store(st, cwd), a, b)
+        rec, holder, scope = effective(st, repo_store(cwd), a, b)
     if rec is None:
         print("truce: no record for %s + %s" % (a, b), file=sys.stderr)
         return 1
@@ -1297,7 +1297,7 @@ def cmd_status(args):
     out = {"pending": [], "stale": [], "missing_bridges": [], "corrupt": [], "unreadable": [], "unavailable": 0,
            "bridges": 0, "allows": 0, "bridge_files": []}
     st = store()
-    repo = repo_store(st, cwd)
+    repo = repo_store(cwd)
     with st.lock():
         pairs = {tuple(rec["skills"]): (rec, st, "global") for rec in st.all_records()}
         for rec in repo.all_records() if repo else []:
