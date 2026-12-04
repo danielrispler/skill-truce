@@ -37,7 +37,7 @@ The Detector's answer for a Pair, Clash or no Clash, with a one-line reason. Unl
 _Avoid_: result, score
 
 **Nudge**:
-A one-line notice to the user, never shown to the agent, saying a Pair needs a decision.
+A one-line notice to the user saying a Pair needs a decision. For a Clash, the agent is also asked to repeat it as the last line of its reply, and nothing more.
 _Avoid_: alert, warning, prompt
 
 **Stale**:
