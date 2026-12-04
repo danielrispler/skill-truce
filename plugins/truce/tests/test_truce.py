@@ -1752,7 +1752,11 @@ class RepoBridgeTest(unittest.TestCase):
         self.addCleanup(self.f.cleanup)
         self.f.personal_skill("alpha")
         self.f.personal_skill("beta")
-        self.repo_pairs = self.f.repo.resolve() / ".claude" / "truce" / "pairs"  # the commands see the real cwd
+        self.repo_pairs = self.f.repo / ".claude" / "truce" / "pairs"
+
+    def assertSamePath(self, got, want):
+        """The same file, however spelled (Windows prints 8.3 short names like RUNNER~1 for the temp folder)."""
+        self.assertTrue(os.path.samefile(got, str(want)), "%s is not %s" % (got, want))
 
     def approve(self, text, scope=None, lead="alpha"):
         return self.f.run(["approve", "alpha", "beta", "--lead", lead] + (["--scope", scope] if scope else []), text)
@@ -1771,7 +1775,7 @@ class RepoBridgeTest(unittest.TestCase):
     def test_a_repo_bridge_is_written_at_the_git_root_with_nothing_else_in_the_repo(self):
         p = self.approve("Repo rules.\n", "repo")
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(p.stdout.strip(), str(self.repo_pairs / "alpha+beta.md"))
+        self.assertSamePath(p.stdout.strip(), self.repo_pairs / "alpha+beta.md")
         self.assertEqual(sorted(x.name for x in (self.f.repo / ".claude" / "truce").iterdir()), ["pairs"])
         self.assertIn("Repo rules.", self.active("s1"))
         self.assertEqual(sorted(x.name for x in (self.f.repo / ".claude" / "truce").iterdir()), ["pairs"])
@@ -1869,10 +1873,11 @@ class RepoBridgeTest(unittest.TestCase):
         self.assertEqual(edit["scope"], "repo")
         self.assertIn("Repo rules.", self.f.calls()[-1]["stdin"])
         shown = self.f.show("beta", "alpha")
-        self.assertEqual((shown["scope"], shown["bridge_path"]), ("repo", str(self.repo_pairs / "alpha+beta.md")))
+        self.assertEqual(shown["scope"], "repo")
+        self.assertSamePath(shown["bridge_path"], self.repo_pairs / "alpha+beta.md")
         st = self.status()
-        self.assertEqual([(x["scope"], x["path"]) for x in st["bridge_files"]],
-                         [("repo", str(self.repo_pairs / "alpha+beta.md"))])
+        self.assertEqual([x["scope"] for x in st["bridge_files"]], ["repo"])
+        self.assertSamePath(st["bridge_files"][0]["path"], self.repo_pairs / "alpha+beta.md")
         self.assertEqual(st["bridges"], 1)
 
     def test_propose_reports_no_stored_scope_without_a_bridge(self):
