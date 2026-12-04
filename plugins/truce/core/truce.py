@@ -369,7 +369,8 @@ class Store:
     """All persistent state, under ${CLAUDE_PLUGIN_DATA}; or, with home set, a repo's Repo Bridges under
     `<repo root>/.claude/truce`, which keeps only Pair records and Bridge files. A repo store is used under its
     home's lock and never moves or deletes a repo file: an unreadable record is left in place, counted as absent
-    and listed in `unreadable` (the working tree is the user's, and the file may be mid-merge)."""
+    and listed in `unreadable` (the working tree is the user's, and the file may be mid-merge). A repo comes from
+    whoever wrote it, so a repo path that resolves outside the repo (a symlink) is never read or written."""
 
     STATES = ("unseen", "no-clash", "clash", "bridged", "allowed")  # a Pair record's state
     SESSION_TTL = 7 * 24 * 3600  # sessions not updated for this long are pruned
@@ -384,6 +385,13 @@ class Store:
     def _path(self, *parts):
         return os.path.join(self.dir, *parts)
 
+    def _escapes(self, path):
+        """Repo store only: whether path resolves outside the repo root (the folder holding `.claude`)."""
+        if self.home is self:
+            return False
+        root = os.path.realpath(os.path.dirname(os.path.dirname(self.dir)))
+        return not os.path.realpath(path).startswith(root + os.sep)
+
     @contextlib.contextmanager
     def lock(self):
         """Hold the persistent lock file (never renamed or deleted) across a read-modify-write."""
@@ -397,6 +405,8 @@ class Store:
 
     def _write(self, path, text):
         """Write via a temp file in the same folder, renamed into place."""
+        if self._escapes(path):
+            raise OSError("%s resolves outside the repo, so it is not written" % path)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".tmp-")
         try:
@@ -445,6 +455,8 @@ class Store:
         return [rec for rec in loaded if rec]
 
     def _load_record(self, path):
+        if self._escapes(path):
+            return self._quarantine(path, "resolves outside the repo") if os.path.exists(path) else None
         try:
             rec = self._read_json(path)
         except (ValueError, UnicodeDecodeError) as e:
@@ -497,6 +509,8 @@ class Store:
         self._write(self.record_path(a, b), json.dumps(rec, indent=2, sort_keys=True) + "\n")
 
     def get_bridge(self, a, b):
+        if self._escapes(self.bridge_path(a, b)):
+            return None  # reported like a missing Bridge file
         try:
             with open(self.bridge_path(a, b), encoding="utf-8") as f:
                 return f.read()
@@ -1248,8 +1262,12 @@ def cmd_approve(args):
         rec["state"] = "bridged"
         rec["lead"] = args[3]
         rec["bridge_hashes"] = {n: skill_hash(p) for n, p in resolved.items()}
-        target.put_bridge(a, b, text)
-        target.put_record(rec)
+        try:
+            target.put_bridge(a, b, text)
+            target.put_record(rec)
+        except OSError as e:
+            print("truce: %s" % e, file=sys.stderr)
+            return 1
     print(target.bridge_path(a, b))
     return 0
 

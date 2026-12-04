@@ -1821,6 +1821,40 @@ class RepoBridgeTest(unittest.TestCase):
         self.assertEqual(self.status()["bridges"], 1)
         self.assertFalse((self.f.data / "corrupt").exists())
 
+    def symlink(self, link, target):
+        try:
+            os.symlink(str(target), str(link), target_is_directory=Path(target).is_dir())
+        except (OSError, NotImplementedError):  # Windows without the symlink privilege
+            self.skipTest("can't create symlinks here")
+
+    def test_a_repo_bridge_file_linking_outside_the_repo_is_never_read(self):
+        self.approve("Repo rules.\n", "repo")
+        secret = self.f.tmp / "secret.txt"
+        secret.write_text("SECRET KEY\n")
+        bridge = self.repo_pairs / "alpha+beta.md"
+        bridge.unlink()
+        self.symlink(bridge, secret)
+        self.assertIsNone(self.active("s1"))
+        self.assertEqual(self.status()["missing_bridges"][0]["scope"], "repo")
+
+    def test_a_repo_pairs_folder_linking_outside_the_repo_is_never_read_or_written(self):
+        outside = self.f.tmp / "outside"
+        outside.mkdir()
+        self.approve("Global rules.\n")
+        self.approve("Repo rules.\n", "repo")
+        for name in os.listdir(str(self.repo_pairs)):
+            shutil.move(str(self.repo_pairs / name), str(outside / name))
+        self.repo_pairs.rmdir()
+        self.symlink(self.repo_pairs, outside)
+        self.assertIn("Global rules.", self.active("s1"))  # the linked record counts as absent
+        self.assertEqual(len(self.status()["unreadable"]), 1)
+        before = sorted(os.listdir(str(outside)))
+        p = self.approve("New rules.\n", "repo")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("outside the repo", p.stderr)
+        self.assertEqual(sorted(os.listdir(str(outside))), before)
+        self.assertEqual((outside / "alpha+beta.md").read_text(), "Repo rules.\n")
+
     def test_a_bad_scope_is_a_usage_error(self):
         self.assertEqual(self.approve("x\n", "team").returncode, 2)
 

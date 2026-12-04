@@ -7,6 +7,6 @@ truce never reads `CLAUDE.md` to detect or draft. Drafting is blind to the sessi
 ## Consequences
 
 - A Repo Bridge records the approver's skill hashes, so a teammate on another version of a personal skill sees it as Stale. Plugin skills at the same version hash the same.
-- A cloned repo can inject a Repo Bridge into the sessions of anyone with truce installed: the same trust its project skills and `CLAUDE.md` already have.
+- A cloned repo can inject a Repo Bridge into the sessions of anyone with truce installed: the same trust its project skills and `CLAUDE.md` already have. A Repo Bridge path that resolves outside the repo (a symlink to `~/.ssh`, say) is never read or written, so a repo can't pull other local files into context.
 - There is no repo-level Allow: a repo can replace a Global Bridge with other text, but not silence it.
 - Outside a git repo there is no Repo Bridge, so its location is always predictable.
