@@ -24,6 +24,14 @@ _Avoid_: priority, winner, ranking
 The short, user-approved note for one Pair: its Lead, how each contradiction resolves, and one worked example. Injected whenever the Pair is active; never written into either skill.
 _Avoid_: merge, merged skill, mix, patch, truce
 
+**Global Bridge**:
+A Bridge that applies in every repo. It is what a Bridge means unless a repo has its own.
+_Avoid_: user Bridge, default Bridge
+
+**Repo Bridge**:
+A Bridge kept in one repo and shared with everyone who works in it. Where it exists it wins over the Pair's Global Bridge, Allow or Clash; elsewhere it does nothing.
+_Avoid_: local Bridge (Claude Code's "local" means gitignored), project Bridge (sounds like a project skill), override
+
 **Allow**:
 The user's decision that a Pair needs no Bridge. It silences the Pair and survives later edits to either skill.
 _Avoid_: ignore, whitelist
@@ -37,7 +45,7 @@ The Detector's answer for a Pair, Clash or no Clash, with a one-line reason. Unl
 _Avoid_: result, score
 
 **Nudge**:
-A one-line notice to the user, never shown to the agent, saying a Pair needs a decision.
+A one-line notice to the user saying a Pair needs a decision. For a Clash, the agent is also asked to repeat it as the last line of its reply, and nothing more.
 _Avoid_: alert, warning, prompt
 
 **Stale**:

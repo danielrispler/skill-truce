@@ -634,6 +634,56 @@ class TruceTest(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(self.f.show("alpha", "beta")["state"], "bridged")
 
+    def test_project_skills_come_from_claude_project_dir_not_the_cwd_after_a_cd(self):
+        self.f.personal_skill("alpha")
+        self.f.project_skill("beta")
+        start = str(self.f.cwd)
+        self.f.cwd = self.f.tmp / "elsewhere"  # the shell cd'd out of the repo; events and commands run here
+        self.f.cwd.mkdir()
+        self.assertIsNone(self.f.load("beta"))  # without CLAUDE_PROJECT_DIR, only cwd counts
+        p = self.f.run(["approve", "alpha", "beta", "--lead", "alpha"], "Alpha leads.\n", CLAUDE_PROJECT_DIR=start)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.f.load("alpha", CLAUDE_PROJECT_DIR=start)
+        self.assertIn("Alpha leads.", self.f.load("beta", CLAUDE_PROJECT_DIR=start))
+
+    def _worktree(self):
+        """A linked worktree of the fixture repo, as `git worktree add` lays it out; returns its folder."""
+        gitdir = self.f.repo / ".git" / "worktrees" / "wt"
+        gitdir.mkdir(parents=True)
+        (gitdir / "commondir").write_text("../..\n")
+        wt = self.f.tmp / "wt"
+        wt.mkdir()
+        (wt / ".git").write_text("gitdir: %s\n" % gitdir)
+        return wt
+
+    def test_a_worktree_without_its_own_project_skills_uses_the_main_checkouts(self):
+        self.f.personal_skill("alpha")
+        self.f.project_skill("beta")  # in the main checkout
+        self.f.approve("alpha", "beta", "alpha", "Alpha leads.\n")
+        self.f.cwd = self._worktree()
+        self.f.load("alpha")
+        self.assertIn("Alpha leads.", self.f.load("beta"))
+
+    def test_a_worktree_with_its_own_project_skills_uses_only_those(self):
+        self.f.project_skill("beta")
+        self.f.cwd = wt = self._worktree()
+        self.f._skill(wt / ".claude" / "skills", "gamma", None)
+        self.assertIsNone(self.f.load("beta"))
+        self.assertEqual(self.f.run(["allow", "beta", "gamma"]).returncode, 1)  # beta isn't found here
+        self.assertEqual(self.f.run(["allow", "gamma", "gamma2"]).stderr.strip(), "truce: skill not found: gamma2")
+
+    def test_an_unreadable_git_file_is_not_a_worktree_and_crashes_nothing(self):
+        self.f.personal_skill("alpha")
+        self.f.cwd = self.f.tmp / "odd"
+        self.f.cwd.mkdir()
+        (self.f.cwd / ".git").write_bytes(b"\xff\xfe\x00garbage")
+        self.assertIsNone(self.f.load("alpha"))
+        self.assertEqual(self.f.run(["status"]).returncode, 0)
+
+    def test_the_skill_passes_the_project_dir_to_the_core(self):
+        skill = (CORE.parents[1] / "skills" / "truce" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn('CLAUDE_PROJECT_DIR="${CLAUDE_PROJECT_DIR}" bash', skill)
+
     def test_non_ascii_bridge_text_round_trips(self):
         self.f.personal_skill("alpha")
         self.f.personal_skill("beta")
@@ -649,6 +699,19 @@ class TruceTest(unittest.TestCase):
         for name in ("../alpha", "x/alpha", "x\\alpha", "..\\alpha"):
             self.assertIsNone(self.f.load(name))
         self.assertEqual(self.f.calls(), [])
+
+    def test_a_name_or_read_path_in_the_wrong_case_resolves_to_nothing_and_harms_no_record(self):
+        self.f.personal_skill("alpha")
+        zed = self.f.personal_skill("zed")
+        self.f.approve("alpha", "zed", "alpha", "Alpha leads.\n")
+        self.assertIsNone(self.f.load("alpha", session="s1"))
+        self.assertIsNone(self.f.read(zed.parent.parent / "ZED" / "SKILL.md", session_id="s1"))  # would inject
+        self.assertIsNone(self.f.load("zed", session="s2"))
+        self.assertIsNone(self.f.load("ALPHA", session="s2"))  # would inject
+        self.assertEqual(self.f.run(["approve", "ALPHA", "zed", "--lead", "zed"], "x\n").returncode, 1)
+        self.assertFalse((self.f.data / "corrupt").exists())
+        self.assertEqual(self.f.show("alpha", "zed")["state"], "bridged")
+        self.assertIn("Alpha leads.", self.f.load("alpha", session="s2"))
 
     def test_subagent_preloading_a_bridged_pair_gets_the_bridge_once(self):
         self.f.personal_skill("alpha")
@@ -1261,7 +1324,7 @@ class StateCommandsTest(unittest.TestCase):
         self.bridge("gamma", "delta")
         self.f.personal_skill("delta", "---\nname: delta\n---\nEdited rules.\n")
         st = self.status()
-        self.assertEqual(st["stale"], [{"skills": ["delta", "gamma"], "lead": "gamma"}])
+        self.assertEqual(st["stale"], [{"skills": ["delta", "gamma"], "lead": "gamma", "scope": "global"}])
         self.assertEqual((st["pending"], st["bridges"]), ([], 2))
 
     def test_status_lists_each_bridge_file_path_and_marks_a_hand_edited_over_cap_one(self):
@@ -1269,8 +1332,9 @@ class StateCommandsTest(unittest.TestCase):
         self.bridge("gamma", "delta")
         (self.f.data / "pairs" / "delta+gamma.md").write_text("G" * 1604)
         files = {tuple(x["skills"]): x for x in self.status()["bridge_files"]}
-        self.assertEqual(files[("alpha", "beta")], {"skills": ["alpha", "beta"], "tokens": 4,
-                                                    "over_cap": False, "path": str(self.f.data / "pairs" / "alpha+beta.md")})
+        self.assertEqual(files[("alpha", "beta")], {"skills": ["alpha", "beta"], "tokens": 4, "over_cap": False,
+                                                    "path": str(self.f.data / "pairs" / "alpha+beta.md"),
+                                                    "scope": "global"})
         self.assertEqual((files[("delta", "gamma")]["tokens"], files[("delta", "gamma")]["over_cap"]), (401, True))
         self.assertEqual(len(files), 2)
 
@@ -1407,7 +1471,7 @@ class CorruptStateTest(unittest.TestCase):
 
             self.f.load(a, session="s%d" % i)
             self.assertIsNone(self.f.load(b, session="s%d" % i))
-            self.assertIn({"skills": [a, b], "path": str(bridge)}, self.status().get("missing_bridges", []))
+            self.assertIn({"skills": [a, b], "path": str(bridge), "scope": "global"}, self.status().get("missing_bridges", []))
             self.assertEqual(self.f.show(a, b)["state"], "bridged")
 
 
@@ -1686,6 +1750,173 @@ class EditTest(unittest.TestCase):
         self.assertIn("Edited beta.", self.f.calls()[0]["stdin"])
         self.assertEqual(self.f.approve("alpha", "beta", out["lead"], out["text"]).returncode, 0)
         self.assertIn("edited.", self.f.load("alpha") or self.f.load("beta"))
+
+
+class RepoBridgeTest(unittest.TestCase):
+    """Repo Bridges: `approve --scope repo` keeps a Bridge in the repo, and it wins over the global record there."""
+
+    def setUp(self):
+        self.f = Fixture()
+        self.addCleanup(self.f.cleanup)
+        self.f.personal_skill("alpha")
+        self.f.personal_skill("beta")
+        self.repo_pairs = self.f.repo / ".claude" / "truce" / "pairs"
+
+    def assertSamePath(self, got, want):
+        """The same file, however spelled (Windows prints 8.3 short names like RUNNER~1 for the temp folder)."""
+        self.assertTrue(os.path.samefile(got, str(want)), "%s is not %s" % (got, want))
+
+    def approve(self, text, scope=None, lead="alpha"):
+        return self.f.run(["approve", "alpha", "beta", "--lead", lead] + (["--scope", scope] if scope else []), text)
+
+    def active(self, session):
+        self.f.load("alpha", session=session)
+        return self.f.load("beta", session=session)
+
+    def other_repo(self):
+        self.f.cwd = self.f.tmp / "other"
+        (self.f.cwd / ".git").mkdir(parents=True)
+
+    def status(self):
+        return json.loads(self.f.run(["status"]).stdout)
+
+    def test_a_repo_bridge_is_written_at_the_git_root_with_nothing_else_in_the_repo(self):
+        p = self.approve("Repo rules.\n", "repo")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertSamePath(p.stdout.strip(), self.repo_pairs / "alpha+beta.md")
+        self.assertEqual(sorted(x.name for x in (self.f.repo / ".claude" / "truce").iterdir()), ["pairs"])
+        self.assertIn("Repo rules.", self.active("s1"))
+        self.assertEqual(sorted(x.name for x in (self.f.repo / ".claude" / "truce").iterdir()), ["pairs"])
+        self.assertFalse((self.f.data / "pairs").exists())
+
+    def test_a_repo_bridge_wins_over_a_global_bridge_and_an_allow_here_only(self):
+        self.approve("Global rules.\n")
+        self.approve("Repo rules.\n", "repo")
+        ctx = self.active("s1")
+        self.assertIn("Repo rules.", ctx)
+        self.assertNotIn("Global rules.", ctx)
+        self.f.run(["allow", "alpha", "beta"])
+        self.assertIn("Repo rules.", self.active("s2"))
+        self.other_repo()
+        self.assertIsNone(self.active("s3"))  # allowed globally
+        self.approve("Global rules.\n")
+        self.assertIn("Global rules.", self.active("s4"))
+
+    def test_a_stale_repo_bridge_is_not_injected_and_never_falls_back_to_the_global_one(self):
+        self.approve("Repo rules.\n", "repo")
+        self.f.personal_skill("beta", "changed\n")
+        self.approve("Global rules.\n")  # approved against the changed beta: Fresh, while the Repo Bridge is Stale
+        self.f.load("alpha", session="s1")
+        p = self.f.run(["hook"], self.f.load_event("beta", "s1"))
+        out = json.loads(p.stdout)
+        self.assertNotIn("hookSpecificOutput", out)
+        self.assertIn("is Stale", out["systemMessage"])
+        self.assertEqual(self.status()["stale"], [{"skills": ["alpha", "beta"], "lead": "alpha", "scope": "repo"}])
+
+    def test_outside_a_git_repo_a_repo_bridge_is_refused_and_nothing_is_stored(self):
+        self.f.cwd = self.f.tmp / "plain"
+        self.f.cwd.mkdir()
+        p = self.approve("Repo rules.\n", "repo")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("not in a git repo", p.stderr)
+        self.assertFalse((self.f.cwd / ".claude").exists())
+        self.assertFalse((self.f.data / "pairs").exists())
+
+    def test_a_plugin_skills_repo_bridge_file_name_is_the_same_on_every_os(self):
+        self.f.plugin("plug", skills=["gamma"])
+        p = self.f.run(["approve", "alpha", "plug:gamma", "--lead", "alpha", "--scope", "repo"], "Repo rules.\n")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(sorted(x.name for x in self.repo_pairs.iterdir()),
+                         ["alpha+plug%3Agamma.json", "alpha+plug%3Agamma.md"])
+        self.f.load("alpha")
+        self.assertIn("Repo rules.", self.f.load("plug:gamma"))
+        self.assertEqual(self.status()["bridges"], 1)
+        self.assertFalse((self.f.data / "corrupt").exists())
+
+    def test_approving_over_an_unreadable_repo_record_is_refused_and_keeps_the_file(self):
+        self.repo_pairs.mkdir(parents=True)
+        record = self.repo_pairs / "alpha+beta.json"
+        merge = "<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> other\n"
+        record.write_text(merge)
+        p = self.approve("Repo rules.\n", "repo")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("unreadable Repo Bridge record", p.stderr)
+        self.assertEqual(record.read_text(), merge)
+        self.assertFalse((self.repo_pairs / "alpha+beta.md").exists())
+        self.assertEqual(self.approve("Global rules.\n").returncode, 0)  # the global scope is unaffected
+
+    def symlink(self, link, target):
+        try:
+            os.symlink(str(target), str(link), target_is_directory=Path(target).is_dir())
+        except (OSError, NotImplementedError):  # Windows without the symlink privilege
+            self.skipTest("can't create symlinks here")
+
+    def test_a_repo_bridge_file_linking_outside_the_repo_is_never_read(self):
+        self.approve("Repo rules.\n", "repo")
+        secret = self.f.tmp / "secret.txt"
+        secret.write_text("SECRET KEY\n")
+        bridge = self.repo_pairs / "alpha+beta.md"
+        bridge.unlink()
+        self.symlink(bridge, secret)
+        self.assertIsNone(self.active("s1"))
+        self.assertEqual(self.status()["missing_bridges"][0]["scope"], "repo")
+
+    def test_a_repo_pairs_folder_linking_outside_the_repo_is_never_read_or_written(self):
+        outside = self.f.tmp / "outside"
+        outside.mkdir()
+        self.approve("Global rules.\n")
+        self.approve("Repo rules.\n", "repo")
+        for name in os.listdir(str(self.repo_pairs)):
+            shutil.move(str(self.repo_pairs / name), str(outside / name))
+        self.repo_pairs.rmdir()
+        self.symlink(self.repo_pairs, outside)
+        self.assertIn("Global rules.", self.active("s1"))  # the linked record counts as absent
+        self.assertEqual(len(self.status()["unreadable"]), 1)
+        before = sorted(os.listdir(str(outside)))
+        p = self.approve("New rules.\n", "repo")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("outside the repo); fix or delete it first", p.stderr)
+        self.assertEqual(sorted(os.listdir(str(outside))), before)
+        self.assertEqual((outside / "alpha+beta.md").read_text(), "Repo rules.\n")
+
+    def test_a_bad_scope_is_a_usage_error(self):
+        self.assertEqual(self.approve("x\n", "team").returncode, 2)
+
+    def test_propose_edit_show_and_status_report_the_repo_scope(self):
+        self.approve("Global rules.\n")
+        self.approve("SKILL BRIDGE (alpha + beta):\nRepo rules.\n", "repo", lead="beta")
+        self.f.stub_env["STUB_OUT"] = json.dumps({"lead": "alpha", "reason": "r"})
+        prop = json.loads(self.f.run(["propose", "alpha", "beta"]).stdout)
+        self.assertEqual((prop["stored_lead"], prop["stored_scope"]), ("beta", "repo"))
+        self.f.stub_env["STUB_OUT"] = "Lead: beta\nSKILL BRIDGE (alpha + beta):\nRepo rules, edited.\n"
+        edit = json.loads(self.f.run(["edit", "alpha", "beta", "--instruction", "Edit it."]).stdout)
+        self.assertEqual(edit["scope"], "repo")
+        self.assertIn("Repo rules.", self.f.calls()[-1]["stdin"])
+        shown = self.f.show("beta", "alpha")
+        self.assertEqual(shown["scope"], "repo")
+        self.assertSamePath(shown["bridge_path"], self.repo_pairs / "alpha+beta.md")
+        st = self.status()
+        self.assertEqual([x["scope"] for x in st["bridge_files"]], ["repo"])
+        self.assertSamePath(st["bridge_files"][0]["path"], self.repo_pairs / "alpha+beta.md")
+        self.assertEqual(st["bridges"], 1)
+
+    def test_propose_reports_no_stored_scope_without_a_bridge(self):
+        self.f.stub_env["STUB_OUT"] = json.dumps({"lead": "alpha", "reason": "r"})
+        prop = json.loads(self.f.run(["propose", "alpha", "beta"]).stdout)
+        self.assertEqual((prop["stored_lead"], prop["stored_scope"]), (None, None))
+
+    def test_an_unreadable_repo_record_is_left_in_place_and_reported_and_the_global_bridge_applies(self):
+        self.approve("Global rules.\n")
+        self.repo_pairs.mkdir(parents=True)
+        record = self.repo_pairs / "alpha+beta.json"
+        record.write_text("<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> other\n")  # mid-merge
+        self.assertIn("Global rules.", self.active("s1"))
+        st = self.status()
+        self.assertTrue(record.exists())
+        self.assertEqual([os.path.basename(x) for x in st["unreadable"]], ["alpha+beta.json"])
+        self.assertEqual(st["corrupt"], [])
+        self.assertFalse((self.f.data / "corrupt").exists())
+        self.assertEqual(sorted(x.name for x in (self.f.repo / ".claude" / "truce").iterdir()), ["pairs"])
 
 
 class PromptDocsTest(unittest.TestCase):

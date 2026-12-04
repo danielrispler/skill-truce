@@ -1,6 +1,6 @@
 # truce: v1 spec
 
-Terms are defined in [CONTEXT.md](./CONTEXT.md). Decisions: [ADR 0001](./adr/0001-runtime-bridges-not-merged-skills.md) (runtime Bridges, never merged skills), [ADR 0002](./adr/0002-pairs-only.md) (Pairs only). Artifacts this spec depends on: the [Detector prompt](./prompts/detector.md), the [Bridge prompt](./prompts/bridge.md) and the [verified hook payloads](./hook-payloads.md).
+Terms are defined in [CONTEXT.md](./CONTEXT.md). Decisions: [ADR 0001](./adr/0001-runtime-bridges-not-merged-skills.md) (runtime Bridges, never merged skills), [ADR 0002](./adr/0002-pairs-only.md) (Pairs only), [ADR 0003](./adr/0003-repo-bridges-and-no-claude-md.md) (Repo Bridges override the global record; `CLAUDE.md` is never read). Artifacts this spec depends on: the [Detector prompt](./prompts/detector.md), the [Bridge prompt](./prompts/bridge.md) and the [verified hook payloads](./hook-payloads.md).
 
 ## Problem Statement
 
@@ -10,7 +10,7 @@ This is not hypothetical. In our spikes on my own skills, grilling took over bra
 
 ## Solution
 
-truce is a Claude Code plugin that watches which skills load in a session. The first time a new Pair is active together, a background Detector checks whether it is a Clash. If it is, I get a one-line Nudge, and Claude is asked to repeat it as the last line of its reply. When I run `/truce`, truce drafts a short Bridge for the Pair in an isolated model call: who Leads, how each contradiction resolves, and one worked example. I confirm the Lead, approve the text, and from then on the Bridge is injected into context whenever that Pair is active, in any repo, without touching either skill. If a skill changes, its Bridges go Stale and I'm nudged to re-approve. If a Pair doesn't need a Bridge, `/truce allow` silences it for good.
+truce is a Claude Code plugin that watches which skills load in a session. The first time a new Pair is active together, a background Detector checks whether it is a Clash. If it is, I get a one-line Nudge, and Claude is asked to repeat it as the last line of its reply. When I run `/truce`, truce drafts a short Bridge for the Pair in an isolated model call: who Leads, how each contradiction resolves, and one worked example. I confirm the Lead, approve the text, and from then on the Bridge is injected into context whenever that Pair is active, in any repo, without touching either skill, unless I approved it for one repo only. Then it is a Repo Bridge, kept in that repo and applying only there. If a skill changes, its Bridges go Stale and I'm nudged to re-approve. If a Pair doesn't need a Bridge, `/truce allow` silences it for good.
 
 ## User Stories
 
@@ -66,12 +66,13 @@ truce is a Claude Code plugin that watches which skills load in a session. The f
 39. As a user, I want the Bridges of every active Pair injected when three or more skills are active, so that larger stacks are covered without N-way Bridges.
 40. As a user, I want Bridges re-injected after compaction, after re-checking that each one is still approved and not Stale, because a real Bridge did not survive the compaction summary in the spike.
 41. As a user, I want Bridges injected into subagents whose preloaded skills form a bridged Pair, so that delegated work follows the same rules.
-42. As a user, I want Bridges to apply in every repo, so that I settle a Pair once.
+42. As a user, I want Bridges to apply in every repo by default, so that I settle a Pair once.
+42a. As a user whose repos need different rules for the same Pair, I want to approve a Bridge for one repo only, kept in that repo and committed with it, so that it applies there and my teammates get it too, while my other repos keep the Global Bridge.
 43. As a user, I want a Bridge to go Stale when either skill's `SKILL.md` differs from the version it was approved for, so that a Bridge written for different skill text is never injected.
 44. As a user, I want a Stale Bridge to stop being injected immediately, so that it can't contradict a changed skill.
 45. As a user, I want a Bridge to stop being Stale by itself if the skill goes back to the approved version, so that undoing an edit doesn't need a re-approval.
 46. As a user, I want re-approving a Stale Bridge to go through the same draft-and-approve flow, so that there's one way to approve.
-47. As a user working in a repo whose skill has the same name as mine but different content, I want the Bridge to show as Stale there and re-approval to replace it, so that one Bridge per Pair stays unambiguous.
+47. As a user working in a repo whose skill has the same name as mine but different content, I want the Bridge to show as Stale there, and to re-approve it for that repo only, so that my other repos keep their Bridge.
 
 ### Editing and opting out
 
@@ -133,14 +134,15 @@ truce is a Claude Code plugin that watches which skills load in a session. The f
 - Bridges go through `additionalContext`. Nudges go through `systemMessage`, which the spike verified reaches the user and not Claude. A Clash Nudge also adds a line to `additionalContext` asking Claude to end its reply with a one-line warning, because the `systemMessage` alone was easy to miss.
 - Nudges are not emitted when `CI` is set or when the event carries an `agent_id` (inside a subagent). Bridges are still injected there.
 - Hooks never block, deny or rewrite a tool call (ADR 0001).
+- **Known limitation:** `PreToolUse` runs before the tool, so a Skill call that is then denied (a permission rule, another hook) is still recorded as loaded for the session, and its Pairs are handled as active. Only names that match a `SKILL.md` exactly are recorded, so a mistyped name never counts. Moving to `PostToolUse` was rejected: Claude Code doesn't document whether it fires for the Skill tool, and if it didn't, nothing would be injected at all.
 - Every hook first exits immediately when `TRUCE_INTERNAL=1` is set, so truce's own model calls can never trigger truce.
 - **The `Read` hook** must cost almost nothing on ordinary reads. A shell pre-filter in the launcher passes only events whose `file_path` ends in `/SKILL.md` (or `\SKILL.md` on Windows) on to Python. Python then accepts the path if it lies inside one of the skill roots below, compared as given (symlinks not followed); failing that, if its resolved path equals the resolved path of a skill's `SKILL.md` in one of those roots, because roots often hold symlinks to skills kept elsewhere (dsh links its own skills that way). Reads of other skill files (a skills repo being edited, benchmark fixtures) are ignored.
 
 ### Skill identity and hashing
 
-- **Skill roots:** Claude Code's documented skill locations, in its precedence order: managed, personal (`<config>/skills`, where `<config>` is `CLAUDE_CONFIG_DIR` or `~/.claude`; plugin settings and `installed_plugins.json` are read from `<config>` too), project (`.claude/skills` from the event's `cwd` up to the repo root), and installed plugin skill folders. Nested and `--add-dir` locations are out of v1, so no directory tree is ever scanned.
+- **Skill roots:** Claude Code's documented skill locations, in its precedence order: managed, personal (`<config>/skills`, where `<config>` is `CLAUDE_CONFIG_DIR` or `~/.claude`; plugin settings and `installed_plugins.json` are read from `<config>` too), project (`.claude/skills` from the folder the session started in up to the repo root, as Claude Code loads them; that folder is `CLAUDE_PROJECT_DIR`, which hooks receive and the `/truce` skill passes to the core, because the event's `cwd` follows `cd`; the working directory is only the fallback when it is unset), and installed plugin skill folders. In a linked git worktree whose checkout has no `.claude/skills` at its root, the main checkout's project skills are used instead, as Claude Code 2.1.277+ does (the main checkout is read from the worktree's `.git` file and `commondir`). Known limitations: nested `.claude/skills` below the start folder (Claude Code loads them lazily, once a file there is touched), `--add-dir` locations and git submodules (undocumented in Claude Code) are out of v1, so no directory tree is ever scanned.
 - **Plugin skill folders** are those of enabled plugins at their installed version only; how to find that version from Claude Code's own files is a slice 1 open check.
-- **Canonical name:** every entry point (Skill, typed command, Read, subagent preload) is resolved to its `SKILL.md` first; a name that resolves to no `SKILL.md` is ignored. The canonical name is derived from that file: the skill folder name, with `plugin:` in front for plugin skills. All four entry points must therefore produce the same Pair.
+- **Canonical name:** every entry point (Skill, typed command, Read, subagent preload) is resolved to its `SKILL.md` first; a name that resolves to no `SKILL.md` is ignored. The canonical name is derived from that file: the skill folder name, with `plugin:` in front for plugin skills. All four entry points must therefore produce the same Pair. A name or path must match the folder name exactly, case included, on every OS: on a case-insensitive file system `TDD` would otherwise find the `tdd` folder and give one skill two names.
 - **Hashing:** content identity is a hash of the `SKILL.md` file only. Supporting files don't count.
 - A Pair is the two canonical names, sorted.
 
@@ -166,13 +168,14 @@ allowed with kept Bridge text ── /truce edit → approved ──► bridged
 | Command | unseen / no-clash / clash | bridged (Fresh or Stale) | allowed | a skill can't be resolved |
 |---|---|---|---|---|
 | `/truce` (no arguments) | lists pending `clash` Pairs | lists Stale Bridges | not listed | not listed; counted as "N Pairs use skills not available here" |
-| `/truce <a> <b>` | propose Lead → draft → approve → `bridged` | propose Lead (the stored one as default) → re-draft from the current skills → approve → `bridged` | same as the first column; the approval replaces the Allow | error, nothing stored |
+| `/truce <a> <b>` | propose Lead → draft → approve for this repo or all repos (the default is where the Pair's Bridge already lives, else all repos) → `bridged` | propose Lead (the stored one as default) → re-draft from the current skills → approve → `bridged` | same as the first column; the approval replaces the Allow | error, nothing stored |
 | `/truce edit <a> <b>` | error: "no Bridge yet, run `/truce <a> <b>`" | rewrite per instructions → approve → `bridged` with the current hashes and the Lead the edit reports | if Bridge text was kept: same as bridged, and the approval replaces the Allow; otherwise the first column's error | error |
 | `/truce allow <a> <b>` | → `allowed` | → `allowed`; the Bridge text is kept on disk but not injected | no change | → `allowed` if a record for the Pair exists (an Allow needs no skill text); error if no record exists, so a typo doesn't create a Pair |
 
 ### Storage
 
 - All persistent state lives in the plugin's documented data directory (`${CLAUDE_PLUGIN_DATA}`): it survives updates and is deleted on uninstall. It applies in every repo, and each Pair has its own Lead (no global ranking).
+- **Repo Bridges** ([ADR 0003](./adr/0003-repo-bridges-and-no-claude-md.md)) are the one exception: a Bridge approved for one repo is kept at `<repo root>/.claude/truce/pairs/` in the same record-and-Markdown format (except that `:` in a plugin skill's name is encoded as `%3A` on every OS, so the committed files check out on Windows and match everywhere), where the repo root is the git root above `CLAUDE_PROJECT_DIR`. Outside a git repo, approving one is an error. While a session runs in that repo, a `bridged` Repo Bridge record wins over the global record in every state (Allow and Clash included), and its Stale check uses its own hashes, with no fallback to the Global Bridge. Only Repo Bridge records and Bridge files are written there, under the data directory's lock, and truce never moves or deletes a file in the repo: an unreadable Repo Bridge record (one mid-merge, say) is left in place, the global record applies meanwhile, `/truce` lists it until the user fixes or deletes it, and approving a Repo Bridge over it is refused rather than overwriting it. A repo comes from whoever wrote it, so a Repo Bridge path that resolves outside the repo (a symlink) is never read or written: such a record counts as unreadable, such a Bridge file as missing, and approving into it is an error. `/truce edit` saves back to where the Bridge lives, and `/truce` marks Repo Bridges `(repo)`. truce never reads `CLAUDE.md`.
 - **One record per Pair** stores: state, the Verdict, confidence and reason, the hashes the Verdict was made against, the Lead, the hashes the Bridge was approved against, and when it was last updated. The Bridge text sits next to it as a plain Markdown file whose path `/truce` prints for hand editing.
 - **Writes:** one persistent lock file in the data directory, never renamed or deleted, is held (exclusive; `fcntl.flock`, or `msvcrt.locking` on Windows) across every read-modify-write of Pair records, session state and the error log. Each write goes to a temp file that is renamed into place.
 - **Corrupt state:** a record that can't be parsed is moved into a `corrupt` folder in the data directory, logged, and reported by `/truce` for as long as the moved file is there (the user deletes it to clear the notice). The Pair then counts as `unseen`. A `bridged` Pair whose Bridge file is missing or empty is also treated as corrupt: nothing is injected and `/truce` reports it. Nothing corrupt is ever silently treated as empty.
@@ -276,7 +279,7 @@ allowed with kept Bridge text ── /truce edit → approved ──► bridged
 - N-way Bridges for exact skill sets (ADR 0002).
 - Merged skill files, rewriting or redirecting skill loads (`updatedInput`), editing any `SKILL.md` (ADR 0001).
 - Auto-routing (deciding which skills a task needs).
-- A global Lead ranking, per-project overrides of Bridges or Allows, and a total cap on injected Bridge tokens.
+- A global Lead ranking, per-repo Allows (Repo Bridges exist, see ADR 0003), and a total cap on injected Bridge tokens.
 - Skills found only in nested folders or `--add-dir` folders.
 - Running the Detector on cheaper models (a follow-up, measured by the benchmark).
 - A fallback for Bridges that fade over long sessions, unless the slice 1 multi-turn check shows one is needed.

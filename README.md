@@ -8,7 +8,7 @@
 <td align="center"><h3>~360 tokens</h3>per Bridge<br><sub>no extra cost on the 16 pairs ($5.68 vs $5.74)</sub></td>
 </tr></table>
 
-When two Claude Code skills with contradicting rules are active in the same session, one of them can silently win. truce is a Claude Code plugin that notices the first time two skills are active together and checks in the background whether they clash. If they do, it tells you in one line, at your next message, and Claude repeats it as the last line of its reply. Run `/truce <a> <b>` once to approve a short Bridge (which skill leads, how each contradiction resolves, one worked example). From then on truce injects the Bridge whenever that pair is active, in any repo. Neither skill's files are touched, so you keep getting upstream updates. If a skill changes, its Bridge goes stale and truce asks you to approve it again.
+When two Claude Code skills with contradicting rules are active in the same session, one of them can silently win. truce is a Claude Code plugin that notices the first time two skills are active together and checks in the background whether they clash. If they do, it tells you in one line, at your next message, and Claude repeats it as the last line of its reply. Run `/truce <a> <b>` once to approve a short Bridge (which skill leads, how each contradiction resolves, one worked example). From then on truce injects the Bridge whenever that pair is active, in any repo, or only in the current one if you approve it as a Repo Bridge (kept in `.claude/truce/` and committed with the repo). Neither skill's files are touched, so you keep getting upstream updates. If a skill changes, its Bridge goes stale and truce asks you to approve it again.
 
 <img alt="Recorded on a real marketplace install of truce 0.1.2: conventional-commits and ticket-first-commits are both loaded, and truce prints that they clash, naming the conflicting rules and the /truce command to settle it. Without a Bridge the agent picks an order on its own and explains it. /truce proposes conventional-commits as the Lead, drafts a Bridge and shows it in full, and the user approves it. In a new session the agent writes fix: [BILL-482] and says it followed the Bridge." src="docs/truce/assets/demo.gif">
 
@@ -58,7 +58,7 @@ The Detector, which runs the background clash check, caught all 21 labelled clas
 
 ## Limitations
 
-- **Only standard skill folders are seen.** That means managed, personal (`$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`), project `.claude/skills`, and enabled plugins. Nested and `--add-dir` folders aren't.
+- **Only standard skill folders are seen.** That means managed, personal (`$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`), project `.claude/skills`, and enabled plugins. Nested and `--add-dir` folders, and git submodules' own skill folders, aren't. A worktree with no `.claude/skills` of its own uses the main checkout's, as Claude Code does.
 - **A Bridge is a note in context, not enforcement.**
 
 ## Uninstall
