@@ -137,7 +137,7 @@ def main_checkout(root):
         gitdir = os.path.join(root, line[len("gitdir:"):].strip())
         with open(os.path.join(gitdir, "commondir"), encoding="utf-8") as f:
             common = os.path.normpath(os.path.join(gitdir, f.readline().strip()))
-    except OSError:  # no .git file (a folder, or none), or no commondir (a submodule)
+    except (OSError, UnicodeDecodeError):  # no .git file (a folder, or none), no commondir (a submodule), or garbage
         return None
     return os.path.dirname(common) if os.path.basename(common) == ".git" else None
 

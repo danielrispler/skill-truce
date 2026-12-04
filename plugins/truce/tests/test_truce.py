@@ -672,6 +672,14 @@ class TruceTest(unittest.TestCase):
         self.assertEqual(self.f.run(["allow", "beta", "gamma"]).returncode, 1)  # beta isn't found here
         self.assertEqual(self.f.run(["allow", "gamma", "gamma2"]).stderr.strip(), "truce: skill not found: gamma2")
 
+    def test_an_unreadable_git_file_is_not_a_worktree_and_crashes_nothing(self):
+        self.f.personal_skill("alpha")
+        self.f.cwd = self.f.tmp / "odd"
+        self.f.cwd.mkdir()
+        (self.f.cwd / ".git").write_bytes(b"\xff\xfe\x00garbage")
+        self.assertIsNone(self.f.load("alpha"))
+        self.assertEqual(self.f.run(["status"]).returncode, 0)
+
     def test_the_skill_passes_the_project_dir_to_the_core(self):
         skill = (CORE.parents[1] / "skills" / "truce" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn('CLAUDE_PROJECT_DIR="${CLAUDE_PROJECT_DIR}" bash', skill)
