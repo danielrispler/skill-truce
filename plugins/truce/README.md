@@ -25,7 +25,7 @@ When two Claude Code skills that disagree are active in the same session, one of
 ## Commands
 
 - `/truce`: list pairs waiting for a decision, and Bridges that went stale because a skill changed.
-- `/truce <a> <b>`: draft a Bridge for a pair, confirm which skill leads, and approve it.
+- `/truce <a> <b>`: draft a Bridge for a pair, confirm which skill leads, and approve it for all repos or only this one (a Repo Bridge, kept in `.claude/truce/` and committed with the repo; it wins over the global one there).
 - `/truce edit <a> <b> <words>`: change an approved Bridge.
 - `/truce allow <a> <b>`: mark a pair as needing no Bridge.
 - `/truce help`: list these commands.
@@ -33,7 +33,7 @@ When two Claude Code skills that disagree are active in the same session, one of
 ## Limitations
 
 - Only skills in Claude Code's documented locations are seen: managed, personal (`$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`), project `.claude/skills`, and enabled plugins. Nested and `--add-dir` skill folders, and git submodules' own skill folders, aren't. A worktree with no `.claude/skills` of its own uses the main checkout's, as Claude Code does.
-- A Bridge goes stale when either skill's `SKILL.md` changes and isn't injected until you approve it again.
+- A Bridge goes stale when either skill's `SKILL.md` changes and isn't injected until you approve it again. A Repo Bridge records the approver's skill versions, so a teammate on another version of a personal skill sees it as stale.
 - A Bridge is a note in context, not enforcement. In our benchmark it raised compliance on clashing skills, but a hand-merged skill file still scored slightly higher. See the [results](https://github.com/danielrispler/skill-truce/blob/main/bench/truce/results.md).
 
 ## Uninstall
@@ -42,7 +42,7 @@ When two Claude Code skills that disagree are active in the same session, one of
 claude plugin uninstall truce@skill-truce
 ```
 
-This deletes your approved Bridges along with the plugin's data folder. Add `--keep-data` to keep them.
+This deletes your approved Bridges (not Repo Bridges, which live in their repos) along with the plugin's data folder. Add `--keep-data` to keep them.
 
 ## More
 

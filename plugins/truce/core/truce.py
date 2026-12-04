@@ -1,12 +1,16 @@
 """truce core: one command-line entry for hook and state commands (Python 3.9, stdlib only).
 
     truce.py hook                          hook event JSON on stdin, hook JSON (or nothing) on stdout
-    truce.py approve <a> <b> --lead <name> Bridge text on stdin; stores the Pair as bridged
-    truce.py propose <a> <b>               JSON: the proposed Lead and its reason (stored_lead: the Bridge's Lead, if any)
+    truce.py approve <a> <b> --lead <name> [--scope repo]
+                                           Bridge text on stdin; stores the Pair as bridged, as a Repo Bridge with
+                                           --scope repo (prints the Bridge file path)
+    truce.py propose <a> <b>               JSON: the proposed Lead and its reason (stored_lead and stored_scope: the
+                                           Lead and scope of the Bridge in effect here, if any)
     truce.py draft <a> <b> --lead <name>   JSON: the drafted Bridge text, its tokens and whether it is over the cap
     truce.py edit <a> <b> --instruction <words>
-                                           JSON: the Bridge rewritten per the instruction, with the Lead it reports (stores nothing)
-    truce.py show <a> <b>                  the Pair's record as JSON, with its Bridge file path
+                                           JSON: the Bridge in effect here rewritten per the instruction, with the Lead
+                                           it reports and the Bridge's scope (stores nothing)
+    truce.py show <a> <b>                  the record in effect here as JSON, with its scope and Bridge file path
     truce.py status                        JSON: pending Clashes, Stale Bridges, missing or empty Bridge files, corrupt
                                            files moved aside, unavailable count, Bridge and Allow counts
     truce.py allow <a> <b>                 mark the Pair as needing no Bridge (prints nothing)
@@ -357,14 +361,17 @@ def pair_key(a, b):
 
 
 class Store:
-    """All persistent state, under ${CLAUDE_PLUGIN_DATA}."""
+    """All persistent state, under ${CLAUDE_PLUGIN_DATA}; or, with home set, a repo's Repo Bridges under
+    `<repo root>/.claude/truce`, which keeps only Pair records and Bridge files. A repo store is used under its
+    home's lock, and its corrupt files and error-log lines go to its home, so nothing else is written in the repo."""
 
     STATES = ("unseen", "no-clash", "clash", "bridged", "allowed")  # a Pair record's state
     SESSION_TTL = 7 * 24 * 3600  # sessions not updated for this long are pruned
     ERROR_LOG_CAP = 1024 * 1024
 
-    def __init__(self, data_dir):
+    def __init__(self, data_dir, home=None):
         self.dir = data_dir
+        self.home = home or self
 
     def _path(self, *parts):
         return os.path.join(self.dir, *parts)
@@ -443,14 +450,15 @@ class Store:
         return rec
 
     def _quarantine(self, path, why):
-        """Move a corrupt file into the corrupt folder (never overwriting one there) and log it."""
-        os.makedirs(self._path("corrupt"), exist_ok=True)
-        dest, n = self._path("corrupt", os.path.basename(path)), 0
+        """Move a corrupt file into the home's corrupt folder (never overwriting one there) and log it."""
+        home = self.home
+        os.makedirs(home._path("corrupt"), exist_ok=True)
+        dest, n = home._path("corrupt", os.path.basename(path)), 0
         while os.path.exists(dest):
             n += 1
-            dest = self._path("corrupt", "%s.%d" % (os.path.basename(path), n))
-        os.replace(path, dest)
-        self.log_error("corrupt record %s moved to %s: %s" % (os.path.basename(path), dest, why))
+            dest = home._path("corrupt", "%s.%d" % (os.path.basename(path), n))
+        shutil.move(path, dest)  # a repo may be on another file system than the data directory
+        home.log_error("corrupt record %s moved to %s: %s" % (os.path.basename(path), dest, why))
         return None
 
     def corrupt_files(self):
@@ -609,6 +617,24 @@ def store():
     if not data:
         raise SystemExit("truce: CLAUDE_PLUGIN_DATA is not set")
     return Store(data)
+
+
+def repo_store(st, cwd):
+    """The Repo Bridge store of the git repo the session started in, or None outside a git repo."""
+    root = project_dirs(project_start(cwd))[-1]
+    if not os.path.exists(os.path.join(root, ".git")):
+        return None
+    return Store(os.path.join(root, ".claude", "truce"), home=st)
+
+
+def effective(st, repo, a, b):
+    """(record, store holding it, scope) of the Pair as it applies here: a bridged Repo Bridge record wins over
+    the global record in every state; otherwise the global record (None when there is none). Call under the lock."""
+    if repo:
+        rec = repo.get_record(a, b)
+        if rec and rec["state"] == "bridged":
+            return rec, repo, "repo"
+    return st.get_record(a, b), st, "global"
 
 
 # --- Model calls ---------------------------------------------------------------
@@ -957,11 +983,12 @@ def on_compact(event):
 def _record_and_handle(event, skills, compacted=False):
     session_id, agent_id = event.get("session_id") or "", event.get("agent_id")
     st = store()
+    repo = repo_store(st, event.get("cwd") or os.getcwd())
     with st.lock():
-        return _handle_active_pairs(st, session_id, agent_id, skills, compacted)
+        return _handle_active_pairs(st, repo, session_id, agent_id, skills, compacted)
 
 
-def _handle_active_pairs(st, session_id, agent_id, skills, compacted=False):
+def _handle_active_pairs(st, repo, session_id, agent_id, skills, compacted=False):
     session = st.get_session(session_id, agent_id)
     session["skills"].update(skills)
     if compacted:
@@ -983,7 +1010,7 @@ def _handle_active_pairs(st, session_id, agent_id, skills, compacted=False):
         for b in active[i + 1:]:
             key = pair_key(a, b)
             current = {a: hashes[a], b: hashes[b]}
-            rec = st.get_record(a, b)
+            rec, holder, _ = effective(st, repo, a, b)
             if rec is None:
                 rec = Store.new_record(a, b)
                 st.put_record(rec)
@@ -1005,7 +1032,7 @@ def _handle_active_pairs(st, session_id, agent_id, skills, compacted=False):
                 nudge("stale:" + key, "truce: the Bridge for %s and %s is Stale, a skill changed since it was "
                                       "approved. Run /truce %s %s to re-approve it." % (a, b, a, b))
             elif state == "bridged":
-                text = st.get_bridge(a, b)
+                text = holder.get_bridge(a, b)
                 if not (text and text.strip()):
                     continue
                 tokens = bridge_tokens(text)
@@ -1108,10 +1135,10 @@ def cmd_propose(args):
         return _draft_failed("lead proposal %s+%s" % (a, b), e)
     st = store()
     with st.lock():  # get_record may move a corrupt record aside
-        rec = st.get_record(a, b)
-    stored = rec.get("lead") if rec and rec.get("state") == "bridged" else None
+        rec, _, scope = effective(st, repo_store(st, os.getcwd()), a, b)
+    bridged = bool(rec) and rec.get("state") == "bridged"
     return print_json({"skills": [a, b], "lead": ans["lead"], "reason": clean_text(ans["reason"]).strip(),
-                       "stored_lead": stored})
+                       "stored_lead": rec.get("lead") if bridged else None, "stored_scope": scope if bridged else None})
 
 
 def cmd_draft(args):
@@ -1145,7 +1172,8 @@ def cmd_edit(args):
     a, b = sorted(resolved)
     st = store()
     with st.lock():  # get_record may move a corrupt record aside
-        rec, bridge = st.get_record(a, b), st.get_bridge(a, b)
+        rec, holder, scope = effective(st, repo_store(st, os.getcwd()), a, b)
+        bridge = holder.get_bridge(a, b)
     if not rec or rec.get("state") not in ("bridged", "allowed") or not (bridge and bridge.strip()):
         print("truce: no Bridge yet, run `/truce %s %s`" % (a, b), file=sys.stderr)
         return 1
@@ -1154,10 +1182,10 @@ def cmd_edit(args):
         lead, text = parse_edit(run_claude(prompt), a, b)
     except (ModelCallFailed, OSError) as e:
         return _draft_failed("Bridge edit %s+%s" % (a, b), e)
-    return _shorten_and_print(a, b, lead, text)
+    return _shorten_and_print(a, b, lead, text, scope=scope)
 
 
-def _shorten_and_print(a, b, lead, text):
+def _shorten_and_print(a, b, lead, text, **extra):
     """Print a drafted or edited Bridge as JSON, after one shorten retry when it is over the cap (never a second,
     never a cut)."""
     shortened = False
@@ -1168,8 +1196,8 @@ def _shorten_and_print(a, b, lead, text):
         except (ModelCallFailed, OSError) as e:
             return _draft_failed("Bridge shortening %s+%s" % (a, b), e)
     tokens = bridge_tokens(text)
-    return print_json({"skills": [a, b], "lead": lead, "text": text, "tokens": tokens, "cap": BRIDGE_CAP,
-                       "over_cap": tokens > BRIDGE_CAP, "shortened": shortened})
+    return print_json(dict({"skills": [a, b], "lead": lead, "text": text, "tokens": tokens, "cap": BRIDGE_CAP,
+                            "over_cap": tokens > BRIDGE_CAP, "shortened": shortened}, **extra))
 
 
 def _draft_failed(what, error):
@@ -1182,8 +1210,10 @@ def _draft_failed(what, error):
 
 
 def cmd_approve(args):
-    if len(args) != 4 or args[2] != "--lead":
-        print("usage: truce.py approve <a> <b> --lead <name>  (Bridge text on stdin)", file=sys.stderr)
+    if len(args) not in (4, 6) or args[2] != "--lead" or args[4:] not in ([], ["--scope", "repo"],
+                                                                         ["--scope", "global"]):
+        print("usage: truce.py approve <a> <b> --lead <name> [--scope repo|global]  (Bridge text on stdin)",
+              file=sys.stderr)
         return 2
     resolved = resolve_pair(args[:2])
     if not resolved:
@@ -1196,14 +1226,20 @@ def cmd_approve(args):
         print("truce: the Bridge text is empty", file=sys.stderr)
         return 1
     st = store()
+    target = st
+    if args[4:] == ["--scope", "repo"]:
+        target = repo_store(st, os.getcwd())
+        if target is None:
+            print("truce: not in a git repo, so there is no repo to keep a Repo Bridge in", file=sys.stderr)
+            return 1
     with st.lock():
-        rec = st.get_record(a, b) or Store.new_record(a, b)
+        rec = target.get_record(a, b) or Store.new_record(a, b)
         rec["state"] = "bridged"
         rec["lead"] = args[3]
         rec["bridge_hashes"] = {n: skill_hash(p) for n, p in resolved.items()}
-        st.put_bridge(a, b, text)
-        st.put_record(rec)
-    print(st.bridge_path(a, b))
+        target.put_bridge(a, b, text)
+        target.put_record(rec)
+    print(target.bridge_path(a, b))
     return 0
 
 
@@ -1211,13 +1247,15 @@ def cmd_show(args):
     if len(args) != 2:
         print("usage: truce.py show <a> <b>", file=sys.stderr)
         return 2
+    cwd = os.getcwd()
+    a, b = sorted((resolve_skill(n, cwd) or (n,))[0] for n in args)  # an unresolved name counts as typed
     st = store()
     with st.lock():
-        rec = st.get_record(*args)
+        rec, holder, scope = effective(st, repo_store(st, cwd), a, b)
     if rec is None:
-        print("truce: no record for %s + %s" % tuple(sorted(args)), file=sys.stderr)
+        print("truce: no record for %s + %s" % (a, b), file=sys.stderr)
         return 1
-    rec["bridge_path"] = st.bridge_path(*args)
+    rec.update(bridge_path=holder.bridge_path(a, b), scope=scope)
     return print_json(rec, sort_keys=True)
 
 
@@ -1230,10 +1268,14 @@ def cmd_status(args):
     out = {"pending": [], "stale": [], "missing_bridges": [], "corrupt": [], "unavailable": 0, "bridges": 0,
            "allows": 0, "bridge_files": []}
     st = store()
+    repo = repo_store(st, cwd)
     with st.lock():
-        records = st.all_records()
+        pairs = {tuple(rec["skills"]): (rec, st, "global") for rec in st.all_records()}
+        for rec in repo.all_records() if repo else []:
+            if rec["state"] == "bridged":  # a Repo Bridge wins over the global record
+                pairs[tuple(rec["skills"])] = (rec, repo, "repo")
         out["corrupt"] = st.corrupt_files()
-    for rec in records:
+    for rec, holder, scope in pairs.values():
         a, b = rec["skills"]
         state = rec.get("state")
         out["bridges"] += state == "bridged"
@@ -1245,17 +1287,17 @@ def cmd_status(args):
             out["unavailable"] += 1
             continue
         if state == "bridged":
-            text = st.get_bridge(a, b) or ""
+            text = holder.get_bridge(a, b) or ""
             tokens = bridge_tokens(text)
-            out["bridge_files"].append({"skills": [a, b], "path": st.bridge_path(a, b), "tokens": tokens,
-                                        "over_cap": tokens > BRIDGE_CAP})
+            out["bridge_files"].append({"skills": [a, b], "path": holder.bridge_path(a, b), "tokens": tokens,
+                                        "over_cap": tokens > BRIDGE_CAP, "scope": scope})
         hashes = {n: skill_hash(r[1]) for n, r in zip((a, b), found)}
         if state == "clash" and rec.get("verdict_hashes") == hashes:  # an older Verdict is reset at the next load
             out["pending"].append({"skills": [a, b], "reason": rec.get("reason")})
         elif state == "bridged" and not text.strip():  # corrupt: injects nothing
-            out["missing_bridges"].append({"skills": [a, b], "path": st.bridge_path(a, b)})
+            out["missing_bridges"].append({"skills": [a, b], "path": holder.bridge_path(a, b), "scope": scope})
         elif state == "bridged" and rec.get("bridge_hashes") != hashes:
-            out["stale"].append({"skills": [a, b], "lead": rec.get("lead")})
+            out["stale"].append({"skills": [a, b], "lead": rec.get("lead"), "scope": scope})
     return print_json(out)
 
 
