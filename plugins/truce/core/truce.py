@@ -299,9 +299,11 @@ def resolve_read(file_path, cwd):
         return None
     path = os.path.normpath(os.path.join(cwd, file_path))
     folder = os.path.dirname(path)
+    if not _exact_entry(os.path.dirname(folder), os.path.basename(folder)):
+        return None  # wrong case: realpath on Windows returns the on-disk case and would match it below
     roots = skill_roots(cwd)
     for prefix, root in roots:
-        if os.path.dirname(folder) == os.path.normpath(root) and _exact_entry(root, os.path.basename(folder)):
+        if os.path.dirname(folder) == os.path.normpath(root):
             return prefix + os.path.basename(folder), path
     real = os.path.realpath(path)
     for prefix, root in roots:

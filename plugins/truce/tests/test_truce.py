@@ -696,13 +696,14 @@ class TruceTest(unittest.TestCase):
         self.f.personal_skill("alpha")
         zed = self.f.personal_skill("zed")
         self.f.approve("alpha", "zed", "alpha", "Alpha leads.\n")
-        self.assertIsNone(self.f.load("ALPHA"))
-        self.assertIsNone(self.f.read(zed.parent.parent / "ZED" / "SKILL.md"))
-        self.assertIsNone(self.f.load("zed"))
+        self.assertIsNone(self.f.load("alpha", session="s1"))
+        self.assertIsNone(self.f.read(zed.parent.parent / "ZED" / "SKILL.md", session_id="s1"))  # would inject
+        self.assertIsNone(self.f.load("zed", session="s2"))
+        self.assertIsNone(self.f.load("ALPHA", session="s2"))  # would inject
         self.assertEqual(self.f.run(["approve", "ALPHA", "zed", "--lead", "zed"], "x\n").returncode, 1)
         self.assertFalse((self.f.data / "corrupt").exists())
         self.assertEqual(self.f.show("alpha", "zed")["state"], "bridged")
-        self.assertIn("Alpha leads.", self.f.load("alpha"))
+        self.assertIn("Alpha leads.", self.f.load("alpha", session="s2"))
 
     def test_subagent_preloading_a_bridged_pair_gets_the_bridge_once(self):
         self.f.personal_skill("alpha")
