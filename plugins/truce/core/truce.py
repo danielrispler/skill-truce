@@ -81,10 +81,11 @@ else:
 
 
 def group_kwargs(detached=False):
-    """Popen arguments that start a child in its own process group (and, if detached, with no console)."""
+    """Popen arguments that start a child in its own process group, with no console window: a detached child
+    gets no console at all (Windows ignores CREATE_NO_WINDOW alongside DETACHED_PROCESS, so it is not added)."""
     if WINDOWS:
-        flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
-        return {"creationflags": flags | (subprocess.DETACHED_PROCESS if detached else 0)}
+        console = subprocess.DETACHED_PROCESS if detached else subprocess.CREATE_NO_WINDOW
+        return {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | console}
     return {"start_new_session": True}
 
 
