@@ -34,6 +34,7 @@ When two Claude Code skills that disagree are active in the same session, one of
 
 - Only skills in Claude Code's documented locations are seen: managed, personal (`$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`), project `.claude/skills`, and enabled plugins. Nested and `--add-dir` skill folders, and git submodules' own skill folders, aren't. A worktree with no `.claude/skills` of its own uses the main checkout's, as Claude Code does.
 - A Bridge goes stale when either skill's `SKILL.md` changes and isn't injected until you approve it again. A Repo Bridge records the approver's skill versions, so a teammate on another version of a personal skill sees it as stale.
+- A Skill call that is denied after truce sees it (a permission rule, another hook) still counts as loaded for that session.
 - A Bridge is a note in context, not enforcement. In our benchmark it raised compliance on clashing skills, but a hand-merged skill file still scored slightly higher. See the [results](https://github.com/danielrispler/skill-truce/blob/main/bench/truce/results.md).
 
 ## Uninstall
