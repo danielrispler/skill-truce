@@ -650,6 +650,18 @@ class TruceTest(unittest.TestCase):
             self.assertIsNone(self.f.load(name))
         self.assertEqual(self.f.calls(), [])
 
+    def test_a_name_or_read_path_in_the_wrong_case_resolves_to_nothing_and_harms_no_record(self):
+        self.f.personal_skill("alpha")
+        zed = self.f.personal_skill("zed")
+        self.f.approve("alpha", "zed", "alpha", "Alpha leads.\n")
+        self.assertIsNone(self.f.load("ALPHA"))
+        self.assertIsNone(self.f.read(zed.parent.parent / "ZED" / "SKILL.md"))
+        self.assertIsNone(self.f.load("zed"))
+        self.assertEqual(self.f.run(["approve", "ALPHA", "zed", "--lead", "zed"], "x\n").returncode, 1)
+        self.assertFalse((self.f.data / "corrupt").exists())
+        self.assertEqual(self.f.show("alpha", "zed")["state"], "bridged")
+        self.assertIn("Alpha leads.", self.f.load("alpha"))
+
     def test_subagent_preloading_a_bridged_pair_gets_the_bridge_once(self):
         self.f.personal_skill("alpha")
         self.f.personal_skill("beta")

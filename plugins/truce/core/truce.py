@@ -211,10 +211,19 @@ def frontmatter_skills(path):
     return [n for n in skills if n]
 
 
+def _exact_entry(root, entry):
+    """Whether root holds an entry spelled exactly `entry` (case included)."""
+    try:
+        return entry in os.listdir(root)
+    except OSError:
+        return False
+
+
 def _find(name, roots, relpath):
     """(canonical name, path) of the first existing `<root>/<relpath % base>` for a bare or `plugin:base` name,
     or None. The canonical name is base, `plugin:`-prefixed for plugin roots. A name with a path separator,
-    or whose base is empty, `.` or `..`, finds nothing."""
+    or whose base is empty, `.` or `..`, finds nothing. So does a name whose case differs from the entry on
+    disk, on every OS (case-insensitive file systems would otherwise give one skill two names)."""
     if not name or "/" in name or "\\" in name:
         return None
     plugin, _, base = name.rpartition(":")
@@ -224,7 +233,7 @@ def _find(name, roots, relpath):
         if plugin and prefix != plugin + ":":
             continue
         path = os.path.join(root, relpath % base)
-        if os.path.isfile(path):
+        if os.path.isfile(path) and _exact_entry(root, (relpath % base).split(os.sep)[0]):
             return prefix + base, path
     return None
 
@@ -258,7 +267,7 @@ def resolve_read(file_path, cwd):
     folder = os.path.dirname(path)
     roots = skill_roots(cwd)
     for prefix, root in roots:
-        if os.path.dirname(folder) == os.path.normpath(root):
+        if os.path.dirname(folder) == os.path.normpath(root) and _exact_entry(root, os.path.basename(folder)):
             return prefix + os.path.basename(folder), path
     real = os.path.realpath(path)
     for prefix, root in roots:
