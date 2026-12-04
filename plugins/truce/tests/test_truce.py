@@ -1846,15 +1846,18 @@ class RepoBridgeTest(unittest.TestCase):
         prop = json.loads(self.f.run(["propose", "alpha", "beta"]).stdout)
         self.assertEqual((prop["stored_lead"], prop["stored_scope"]), (None, None))
 
-    def test_a_corrupt_repo_record_is_moved_to_the_data_directory_and_the_global_bridge_applies(self):
+    def test_an_unreadable_repo_record_is_left_in_place_and_reported_and_the_global_bridge_applies(self):
         self.approve("Global rules.\n")
         self.repo_pairs.mkdir(parents=True)
-        (self.repo_pairs / "alpha+beta.json").write_text("{not json")
+        record = self.repo_pairs / "alpha+beta.json"
+        record.write_text("<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> other\n")  # mid-merge
         self.assertIn("Global rules.", self.active("s1"))
-        self.assertTrue((self.f.data / "corrupt" / "alpha+beta.json").exists())
-        self.assertFalse((self.repo_pairs / "alpha+beta.json").exists())
-        self.assertFalse((self.f.repo / ".claude" / "truce" / "corrupt").exists())
-        self.assertTrue(any("corrupt record alpha+beta.json" in line for line in self.f.error_lines()))
+        st = self.status()
+        self.assertTrue(record.exists())
+        self.assertEqual([os.path.basename(x) for x in st["unreadable"]], ["alpha+beta.json"])
+        self.assertEqual(st["corrupt"], [])
+        self.assertFalse((self.f.data / "corrupt").exists())
+        self.assertEqual(sorted(x.name for x in (self.f.repo / ".claude" / "truce").iterdir()), ["pairs"])
 
 
 class PromptDocsTest(unittest.TestCase):

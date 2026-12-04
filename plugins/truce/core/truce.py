@@ -12,7 +12,8 @@
                                            it reports and the Bridge's scope (stores nothing)
     truce.py show <a> <b>                  the record in effect here as JSON, with its scope and Bridge file path
     truce.py status                        JSON: pending Clashes, Stale Bridges, missing or empty Bridge files, corrupt
-                                           files moved aside, unavailable count, Bridge and Allow counts
+                                           files moved aside, unreadable Repo Bridge records left in place,
+                                           unavailable count, Bridge and Allow counts
     truce.py allow <a> <b>                 mark the Pair as needing no Bridge (prints nothing)
     truce.py detect <a> <path-a> <b> <path-b>
                                            run the Detector for a Pair now and store its Verdict
@@ -367,7 +368,8 @@ def pair_key(a, b, portable=False):
 class Store:
     """All persistent state, under ${CLAUDE_PLUGIN_DATA}; or, with home set, a repo's Repo Bridges under
     `<repo root>/.claude/truce`, which keeps only Pair records and Bridge files. A repo store is used under its
-    home's lock, and its corrupt files and error-log lines go to its home, so nothing else is written in the repo."""
+    home's lock and never moves or deletes a repo file: an unreadable record is left in place, counted as absent
+    and listed in `unreadable` (the working tree is the user's, and the file may be mid-merge)."""
 
     STATES = ("unseen", "no-clash", "clash", "bridged", "allowed")  # a Pair record's state
     SESSION_TTL = 7 * 24 * 3600  # sessions not updated for this long are pruned
@@ -377,6 +379,7 @@ class Store:
         self.dir = data_dir
         self.home = home or self
         self.portable = home is not None  # a repo's files are shared across OSes
+        self.unreadable = []  # repo store only: unreadable records left in place
 
     def _path(self, *parts):
         return os.path.join(self.dir, *parts)
@@ -455,15 +458,18 @@ class Store:
         return rec
 
     def _quarantine(self, path, why):
-        """Move a corrupt file into the home's corrupt folder (never overwriting one there) and log it."""
-        home = self.home
-        os.makedirs(home._path("corrupt"), exist_ok=True)
-        dest, n = home._path("corrupt", os.path.basename(path)), 0
+        """Move a corrupt file into the corrupt folder (never overwriting one there) and log it; in a repo store,
+        only note it in unreadable."""
+        if self.home is not self:
+            self.unreadable.append(path)
+            return None
+        os.makedirs(self._path("corrupt"), exist_ok=True)
+        dest, n = self._path("corrupt", os.path.basename(path)), 0
         while os.path.exists(dest):
             n += 1
-            dest = home._path("corrupt", "%s.%d" % (os.path.basename(path), n))
-        shutil.move(path, dest)  # a repo may be on another file system than the data directory
-        home.log_error("corrupt record %s moved to %s: %s" % (os.path.basename(path), dest, why))
+            dest = self._path("corrupt", "%s.%d" % (os.path.basename(path), n))
+        os.replace(path, dest)
+        self.log_error("corrupt record %s moved to %s: %s" % (os.path.basename(path), dest, why))
         return None
 
     def corrupt_files(self):
@@ -1270,8 +1276,8 @@ def cmd_status(args):
         print("usage: truce.py status", file=sys.stderr)
         return 2
     cwd = os.getcwd()
-    out = {"pending": [], "stale": [], "missing_bridges": [], "corrupt": [], "unavailable": 0, "bridges": 0,
-           "allows": 0, "bridge_files": []}
+    out = {"pending": [], "stale": [], "missing_bridges": [], "corrupt": [], "unreadable": [], "unavailable": 0,
+           "bridges": 0, "allows": 0, "bridge_files": []}
     st = store()
     repo = repo_store(st, cwd)
     with st.lock():
@@ -1280,6 +1286,7 @@ def cmd_status(args):
             if rec["state"] == "bridged":  # a Repo Bridge wins over the global record
                 pairs[tuple(rec["skills"])] = (rec, repo, "repo")
         out["corrupt"] = st.corrupt_files()
+        out["unreadable"] = repo.unreadable if repo else []
     for rec, holder, scope in pairs.values():
         a, b = rec["skills"]
         state = rec.get("state")
