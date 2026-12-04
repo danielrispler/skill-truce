@@ -1833,6 +1833,18 @@ class RepoBridgeTest(unittest.TestCase):
         self.assertEqual(self.status()["bridges"], 1)
         self.assertFalse((self.f.data / "corrupt").exists())
 
+    def test_approving_over_an_unreadable_repo_record_is_refused_and_keeps_the_file(self):
+        self.repo_pairs.mkdir(parents=True)
+        record = self.repo_pairs / "alpha+beta.json"
+        merge = "<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> other\n"
+        record.write_text(merge)
+        p = self.approve("Repo rules.\n", "repo")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("unreadable Repo Bridge record", p.stderr)
+        self.assertEqual(record.read_text(), merge)
+        self.assertFalse((self.repo_pairs / "alpha+beta.md").exists())
+        self.assertEqual(self.approve("Global rules.\n").returncode, 0)  # the global scope is unaffected
+
     def symlink(self, link, target):
         try:
             os.symlink(str(target), str(link), target_is_directory=Path(target).is_dir())
@@ -1863,7 +1875,7 @@ class RepoBridgeTest(unittest.TestCase):
         before = sorted(os.listdir(str(outside)))
         p = self.approve("New rules.\n", "repo")
         self.assertEqual(p.returncode, 1)
-        self.assertIn("outside the repo", p.stderr)
+        self.assertIn("outside the repo); fix or delete it first", p.stderr)
         self.assertEqual(sorted(os.listdir(str(outside))), before)
         self.assertEqual((outside / "alpha+beta.md").read_text(), "Repo rules.\n")
 

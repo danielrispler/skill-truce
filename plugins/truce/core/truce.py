@@ -1261,7 +1261,12 @@ def cmd_approve(args):
             print("truce: not in a git repo, so there is no repo to keep a Repo Bridge in", file=sys.stderr)
             return 1
     with st.lock():
-        rec = target.get_record(a, b) or Store.new_record(a, b)
+        rec = target.get_record(a, b)
+        if target.unreadable:  # never overwrite what a user may still need (a record mid-merge, say)
+            print("truce: unreadable Repo Bridge record at %s (not a valid record, or outside the repo); fix or "
+                  "delete it first" % target.unreadable[0], file=sys.stderr)
+            return 1
+        rec = rec or Store.new_record(a, b)
         rec["state"] = "bridged"
         rec["lead"] = args[3]
         rec["bridge_hashes"] = {n: skill_hash(p) for n, p in resolved.items()}
