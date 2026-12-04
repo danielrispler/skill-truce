@@ -634,6 +634,22 @@ class TruceTest(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(self.f.show("alpha", "beta")["state"], "bridged")
 
+    def test_project_skills_come_from_claude_project_dir_not_the_cwd_after_a_cd(self):
+        self.f.personal_skill("alpha")
+        self.f.project_skill("beta")
+        start = str(self.f.cwd)
+        self.f.cwd = self.f.tmp / "elsewhere"  # the shell cd'd out of the repo; events and commands run here
+        self.f.cwd.mkdir()
+        self.assertIsNone(self.f.load("beta"))  # without CLAUDE_PROJECT_DIR, only cwd counts
+        p = self.f.run(["approve", "alpha", "beta", "--lead", "alpha"], "Alpha leads.\n", CLAUDE_PROJECT_DIR=start)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.f.load("alpha", CLAUDE_PROJECT_DIR=start)
+        self.assertIn("Alpha leads.", self.f.load("beta", CLAUDE_PROJECT_DIR=start))
+
+    def test_the_skill_passes_the_project_dir_to_the_core(self):
+        skill = (CORE.parents[1] / "skills" / "truce" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn('CLAUDE_PROJECT_DIR="${CLAUDE_PROJECT_DIR}" bash', skill)
+
     def test_non_ascii_bridge_text_round_trips(self):
         self.f.personal_skill("alpha")
         self.f.personal_skill("beta")

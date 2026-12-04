@@ -14,7 +14,8 @@
                                            run the Detector for a Pair now and store its Verdict
                                            (the hook starts this detached)
 
-Environment: CLAUDE_PLUGIN_DATA (state folder), CLAUDE_CONFIG_DIR (Claude Code's config folder, default ~/.claude), TRUCE_INTERNAL=1 (hooks exit at once),
+Environment: CLAUDE_PLUGIN_DATA (state folder), CLAUDE_PROJECT_DIR (the folder the session started in; project
+skills are found from there, falling back to the working directory when it is unset), CLAUDE_CONFIG_DIR (Claude Code's config folder, default ~/.claude), TRUCE_INTERNAL=1 (hooks exit at once),
 CI (no Detector), TRUCE_CLAUDE (the `claude` command line; tests use a stub),
 TRUCE_TIMEOUT (seconds per model call, default 120; for tests), TRUCE_NOW (epoch seconds; for tests),
 TRUCE_MANAGED_DIR (Claude Code's managed settings directory; for tests).
@@ -163,17 +164,25 @@ def enabled_plugin_roots(cwd, sub="skills"):
     return roots
 
 
+def project_start(cwd):
+    """Where project skills are searched from: CLAUDE_PROJECT_DIR, the folder the session started in, as
+    Claude Code does. The hook event's cwd follows `cd`, so it is only the fallback (tests, manual runs)."""
+    return os.environ.get("CLAUDE_PROJECT_DIR") or cwd
+
+
 @functools.lru_cache(maxsize=None)
 def _roots(cwd, sub):
     """Cached, so one command reads the settings files once however many names it resolves."""
+    start = project_start(cwd)
     roots = [("", os.path.join(managed_dir(), ".claude", sub)),
              ("", os.path.join(config_dir(), sub))]
-    roots += [("", os.path.join(d, ".claude", sub)) for d in project_dirs(cwd)]
-    return tuple(roots + [(plugin + ":", folder) for plugin, folder in enabled_plugin_roots(cwd, sub)])
+    roots += [("", os.path.join(d, ".claude", sub)) for d in project_dirs(start)]
+    return tuple(roots + [(plugin + ":", folder) for plugin, folder in enabled_plugin_roots(start, sub)])
 
 
 def skill_roots(cwd):
-    """[(name prefix, folder)] in Claude Code's precedence: managed, personal, project (cwd up to the repo root), plugins."""
+    """[(name prefix, folder)] in Claude Code's precedence: managed, personal, project (from project_start up to the
+    repo root), plugins."""
     return _roots(cwd, "skills")
 
 
