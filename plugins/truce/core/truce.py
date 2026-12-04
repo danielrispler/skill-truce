@@ -353,11 +353,12 @@ def now():
     return datetime.datetime.fromtimestamp(clock(), datetime.timezone.utc).isoformat(timespec="seconds")
 
 
-def pair_key(a, b):
+def pair_key(a, b, portable=False):
     """The Pair's file name stem. `:` (from plugin:skill) is kept on macOS and Linux, and encoded on
-    Windows, where file names can't contain it."""
+    Windows, where file names can't contain it. portable encodes it on every OS, for Repo Bridge files
+    that are committed and checked out on all of them."""
     a, b = sorted((a, b))
-    safe = "-_." if WINDOWS else "-_.:"
+    safe = "-_." if WINDOWS or portable else "-_.:"
     return quote(a, safe=safe) + "+" + quote(b, safe=safe)
 
 
@@ -373,6 +374,7 @@ class Store:
     def __init__(self, data_dir, home=None):
         self.dir = data_dir
         self.home = home or self
+        self.portable = home is not None  # a repo's files are shared across OSes
 
     def _path(self, *parts):
         return os.path.join(self.dir, *parts)
@@ -420,10 +422,10 @@ class Store:
     # Pair records: one JSON file per Pair, the Bridge as Markdown beside it.
 
     def record_path(self, a, b):
-        return self._path("pairs", pair_key(a, b) + ".json")
+        return self._path("pairs", pair_key(a, b, self.portable) + ".json")
 
     def bridge_path(self, a, b):
-        return self._path("pairs", pair_key(a, b) + ".md")
+        return self._path("pairs", pair_key(a, b, self.portable) + ".md")
 
     def get_record(self, a, b):
         """The Pair's record, or None if there is none. A record that can't be parsed is moved
@@ -446,7 +448,7 @@ class Store:
             return None
         skills = rec.get("skills") if isinstance(rec, dict) else None
         if not (isinstance(skills, list) and len(skills) == 2 and all(isinstance(n, str) for n in skills)
-                and os.path.basename(path) == pair_key(*skills) + ".json" and rec.get("state") in self.STATES):
+                and os.path.basename(path) == pair_key(*skills, portable=self.portable) + ".json" and rec.get("state") in self.STATES):
             return self._quarantine(path, "not a Pair record")
         return rec
 

@@ -1809,6 +1809,17 @@ class RepoBridgeTest(unittest.TestCase):
         self.assertFalse((self.f.cwd / ".claude").exists())
         self.assertFalse((self.f.data / "pairs").exists())
 
+    def test_a_plugin_skills_repo_bridge_file_name_is_the_same_on_every_os(self):
+        self.f.plugin("plug", skills=["gamma"])
+        p = self.f.run(["approve", "alpha", "plug:gamma", "--lead", "alpha", "--scope", "repo"], "Repo rules.\n")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(sorted(x.name for x in self.repo_pairs.iterdir()),
+                         ["alpha+plug%3Agamma.json", "alpha+plug%3Agamma.md"])
+        self.f.load("alpha")
+        self.assertIn("Repo rules.", self.f.load("plug:gamma"))
+        self.assertEqual(self.status()["bridges"], 1)
+        self.assertFalse((self.f.data / "corrupt").exists())
+
     def test_a_bad_scope_is_a_usage_error(self):
         self.assertEqual(self.approve("x\n", "team").returncode, 2)
 
