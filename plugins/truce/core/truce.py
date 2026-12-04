@@ -120,6 +120,22 @@ def project_dirs(cwd):
         d = parent
 
 
+def main_checkout(root):
+    """The main checkout of a linked git worktree whose `.git` file is at root, or None (not a worktree, or a
+    bare repository's). Its gitdir is `<main>/.git/worktrees/<name>`, whose `commondir` file points at `<main>/.git`."""
+    try:
+        with open(os.path.join(root, ".git"), encoding="utf-8") as f:
+            line = f.readline().strip()
+        if not line.startswith("gitdir:"):
+            return None
+        gitdir = os.path.join(root, line[len("gitdir:"):].strip())
+        with open(os.path.join(gitdir, "commondir"), encoding="utf-8") as f:
+            common = os.path.normpath(os.path.join(gitdir, f.readline().strip()))
+    except OSError:  # no .git file (a folder, or none), or no commondir (a submodule)
+        return None
+    return os.path.dirname(common) if os.path.basename(common) == ".git" else None
+
+
 def _read_json_file(path):
     try:
         with open(path, encoding="utf-8") as f:
@@ -174,9 +190,13 @@ def project_start(cwd):
 def _roots(cwd, sub):
     """Cached, so one command reads the settings files once however many names it resolves."""
     start = project_start(cwd)
+    dirs = project_dirs(start)
+    if sub == "skills" and not os.path.isdir(os.path.join(dirs[-1], ".claude", "skills")):
+        # Claude Code 2.1.277+: a worktree with no .claude/skills at its root loads the main checkout's instead
+        dirs[-1] = main_checkout(dirs[-1]) or dirs[-1]
     roots = [("", os.path.join(managed_dir(), ".claude", sub)),
              ("", os.path.join(config_dir(), sub))]
-    roots += [("", os.path.join(d, ".claude", sub)) for d in project_dirs(start)]
+    roots += [("", os.path.join(d, ".claude", sub)) for d in dirs]
     return tuple(roots + [(plugin + ":", folder) for plugin, folder in enabled_plugin_roots(start, sub)])
 
 

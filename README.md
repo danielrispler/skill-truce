@@ -58,7 +58,7 @@ The Detector, which runs the background clash check, caught all 21 labelled clas
 
 ## Limitations
 
-- **Only standard skill folders are seen.** That means managed, personal (`$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`), project `.claude/skills`, and enabled plugins. Nested and `--add-dir` folders aren't.
+- **Only standard skill folders are seen.** That means managed, personal (`$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`), project `.claude/skills`, and enabled plugins. Nested and `--add-dir` folders, and git submodules' own skill folders, aren't. A worktree with no `.claude/skills` of its own uses the main checkout's, as Claude Code does.
 - **A Bridge is a note in context, not enforcement.**
 
 ## Uninstall

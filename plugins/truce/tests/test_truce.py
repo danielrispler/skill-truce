@@ -646,6 +646,32 @@ class TruceTest(unittest.TestCase):
         self.f.load("alpha", CLAUDE_PROJECT_DIR=start)
         self.assertIn("Alpha leads.", self.f.load("beta", CLAUDE_PROJECT_DIR=start))
 
+    def _worktree(self):
+        """A linked worktree of the fixture repo, as `git worktree add` lays it out; returns its folder."""
+        gitdir = self.f.repo / ".git" / "worktrees" / "wt"
+        gitdir.mkdir(parents=True)
+        (gitdir / "commondir").write_text("../..\n")
+        wt = self.f.tmp / "wt"
+        wt.mkdir()
+        (wt / ".git").write_text("gitdir: %s\n" % gitdir)
+        return wt
+
+    def test_a_worktree_without_its_own_project_skills_uses_the_main_checkouts(self):
+        self.f.personal_skill("alpha")
+        self.f.project_skill("beta")  # in the main checkout
+        self.f.approve("alpha", "beta", "alpha", "Alpha leads.\n")
+        self.f.cwd = self._worktree()
+        self.f.load("alpha")
+        self.assertIn("Alpha leads.", self.f.load("beta"))
+
+    def test_a_worktree_with_its_own_project_skills_uses_only_those(self):
+        self.f.project_skill("beta")
+        self.f.cwd = wt = self._worktree()
+        self.f._skill(wt / ".claude" / "skills", "gamma", None)
+        self.assertIsNone(self.f.load("beta"))
+        self.assertEqual(self.f.run(["allow", "beta", "gamma"]).returncode, 1)  # beta isn't found here
+        self.assertEqual(self.f.run(["allow", "gamma", "gamma2"]).stderr.strip(), "truce: skill not found: gamma2")
+
     def test_the_skill_passes_the_project_dir_to_the_core(self):
         skill = (CORE.parents[1] / "skills" / "truce" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn('CLAUDE_PROJECT_DIR="${CLAUDE_PROJECT_DIR}" bash', skill)
