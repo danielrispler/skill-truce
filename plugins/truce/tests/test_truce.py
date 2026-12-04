@@ -1791,9 +1791,9 @@ class RepoBridgeTest(unittest.TestCase):
         self.assertIn("Global rules.", self.active("s4"))
 
     def test_a_stale_repo_bridge_is_not_injected_and_never_falls_back_to_the_global_one(self):
-        self.approve("Global rules.\n")
         self.approve("Repo rules.\n", "repo")
         self.f.personal_skill("beta", "changed\n")
+        self.approve("Global rules.\n")  # approved against the changed beta: Fresh, while the Repo Bridge is Stale
         self.f.load("alpha", session="s1")
         p = self.f.run(["hook"], self.f.load_event("beta", "s1"))
         out = json.loads(p.stdout)
