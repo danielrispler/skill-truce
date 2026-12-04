@@ -390,7 +390,10 @@ class Store:
         if not self.is_repo:
             return False
         root = os.path.realpath(self.repo_root)
-        return not os.path.realpath(path).startswith(root + os.sep)
+        try:
+            return os.path.commonpath([root, os.path.realpath(path)]) != root  # a prefix test fails at `/` or `C:\`
+        except ValueError:  # Windows: another drive
+            return True
 
     @contextlib.contextmanager
     def lock(self):
